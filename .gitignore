@@ -3,3 +3,4 @@
 Thumbs.db
 *.tmp
 .wbapp_*.genie
+.workbuddy/applications.yaml
