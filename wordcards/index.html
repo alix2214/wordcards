@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordCards 单词卡 · 按主题学英语单词</title>
+<style>
+  :root {
+    --bg: #F7F7F4;
+    --surface: #FFFFFF;
+    --ink: #1C2126;
+    --muted: #6E747C;
+    --faint: #9AA0A6;
+    --line: #E5E5E0;
+    --line-soft: #F0F0EC;
+    --accent: #2F7A5B;
+    --accent-soft: #E8F2ED;
+    --warn: #C25B45;
+    --warn-soft: #FBEEEB;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  button { font-family: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ---------- header ---------- */
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(247, 247, 244, .92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-inner {
+    max-width: 1000px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; flex: none; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 700; letter-spacing: -.5px;
+  }
+  .brand-name { font-size: 15px; font-weight: 650; letter-spacing: -.1px; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .tabs {
+    margin: 0 auto; display: flex; gap: 2px;
+    background: #ECECE7; border-radius: 999px; padding: 4px;
+  }
+  .tab {
+    border: 0; background: transparent; cursor: pointer;
+    padding: 7px 16px; border-radius: 999px;
+    font-size: 14px; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background .18s, color .18s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(20, 24, 28, .08); }
+  .tab .badge {
+    font-size: 11px; font-weight: 600; line-height: 1;
+    background: var(--warn); color: #fff;
+    border-radius: 99px; padding: 3px 6px; min-width: 16px; text-align: center;
+  }
+  .tab .badge[hidden] { display: none; }
+  .stat {
+    flex: none; font-size: 13px; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--line);
+    padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  }
+  .stat b { color: var(--accent); font-weight: 650; }
+
+  /* ---------- layout ---------- */
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 24px 72px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeUp .22s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- pills ---------- */
+  .cat-pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .pill {
+    border: 1px solid var(--line); background: var(--surface);
+    padding: 8px 16px; border-radius: 999px;
+    font-size: 14px; color: #4A5057; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: border-color .18s, background .18s, color .18s;
+    white-space: nowrap;
+  }
+  .pill:hover { border-color: #CFCFC8; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .85; }
+  .pill .cnt { font-size: 12px; opacity: .65; }
+  .pill.active { font-weight: 600; }
+
+  /* ---------- study ---------- */
+  .study-stage { max-width: 560px; margin: 0 auto; }
+  .study-meta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 13px; color: var(--muted); margin-bottom: 8px;
+  }
+  .study-meta b { color: var(--ink); font-weight: 600; }
+  .progress { height: 5px; background: #E9E9E4; border-radius: 99px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .35s ease; }
+  .study-progress { margin-bottom: 22px; }
+
+  .card-scene { perspective: 1600px; }
+  .card {
+    position: relative; width: 100%; height: 400px;
+    transform-style: preserve-3d;
+    transition: transform .55s cubic-bezier(.2, .7, .2, 1);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line); border-radius: 20px;
+    padding: 32px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    box-shadow: 0 1px 2px rgba(20, 24, 28, .03), 0 8px 24px rgba(20, 24, 28, .04);
+  }
+  .face.back { transform: rotateY(180deg); }
+  .tile {
+    width: 88px; height: 88px; border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; line-height: 1; margin-bottom: 18px; flex: none;
+  }
+  .word { font-size: 42px; font-weight: 650; letter-spacing: -.6px; line-height: 1.15; word-break: break-word; }
+  .ipa { color: var(--muted); font-size: 15px; margin-top: 8px; letter-spacing: .2px; }
+  .hint { margin-top: 24px; font-size: 13px; color: var(--faint); display: inline-flex; align-items: center; gap: 6px; }
+  .hint svg { opacity: .7; }
+
+  .speak {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--line); background: #fff; color: #4A5057;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex: none; padding: 0;
+    transition: background .15s, border-color .15s, color .15s, transform .1s;
+  }
+  .speak:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .speak:active { transform: scale(.94); }
+  .speak.speaking { background: var(--accent); border-color: var(--accent); color: #fff; animation: pulse 1s ease infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 122, 91, .35); } 50% { box-shadow: 0 0 0 6px rgba(47, 122, 91, 0); } }
+  .speak-front { margin-top: 18px; }
+  .speak-sm { width: 32px; height: 32px; }
+
+  .back-speak { position: absolute; top: 16px; right: 16px; }
+  .word-sm { font-size: 24px; font-weight: 650; letter-spacing: -.3px; }
+  .ipa-sm { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .cn { font-size: 28px; font-weight: 650; margin-top: 14px; letter-spacing: .2px; }
+  .ex-box {
+    margin-top: 18px; padding: 14px 18px; background: #F7F7F4;
+    border-radius: 12px; max-width: 430px; width: 100%;
+  }
+  .ex { font-size: 16px; line-height: 1.5; color: #2A2F35; }
+  .ex-cn { font-size: 14px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+  .actions { display: flex; gap: 12px; margin-top: 18px; }
+  .btn {
+    flex: 1; padding: 14px 16px; border-radius: 13px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: #3F464D;
+    transition: background .15s, border-color .15s, color .15s, transform .08s;
+  }
+  .btn:active { transform: scale(.985); }
+  .btn-again:hover { border-color: #E5BFB3; color: var(--warn); background: #FDF6F4; }
+  .btn-known { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-known:hover { background: #296B50; border-color: #296B50; }
+  .kbd-hint { text-align: center; font-size: 12px; color: var(--faint); margin-top: 14px; }
+  .kbd-hint kbd {
+    display: inline-block; font-family: inherit; font-size: 11px;
+    background: #ECECE7; border-radius: 5px; padding: 1px 6px; margin: 0 2px; color: #5C636B;
+  }
+
+  .done {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    padding: 44px 28px; text-align: center;
+    box-shadow: 0 1px 2px rgba(20, 24, 28, .03), 0 8px 24px rgba(20, 24, 28, .04);
+  }
+  .done-mark {
+    width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 18px;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .done h3 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.2px; }
+  .done p { margin: 10px 0 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .done-actions { display: flex; gap: 12px; max-width: 340px; margin: 26px auto 0; }
+  .done-actions .btn { flex: 1; padding: 12px 14px; font-size: 14px; }
+
+  /* ---------- browse ---------- */
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .search { position: relative; flex: 1; min-width: 210px; }
+  .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+  .search input {
+    width: 100%; padding: 11px 14px 11px 38px; font-size: 14px; font-family: inherit;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+    outline: none; color: var(--ink); transition: border-color .15s, box-shadow .15s;
+  }
+  .search input::placeholder { color: var(--faint); }
+  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 122, 91, .12); }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-pills .pill { padding: 7px 14px; font-size: 13px; }
+
+  .cat-block { margin-bottom: 26px; }
+  .cat-title {
+    margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .cat-title .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .cat-title .en { font-weight: 400; color: var(--faint); }
+  .word-list {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; overflow: hidden;
+  }
+  .word-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 11px 16px; border-bottom: 1px solid var(--line-soft);
+    cursor: pointer; transition: background .14s;
+  }
+  .word-row:last-child { border-bottom: 0; }
+  .word-row:hover { background: #FAFAF7; }
+  .row-emoji {
+    width: 40px; height: 40px; border-radius: 11px; flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 21px; line-height: 1;
+  }
+  .row-main { flex: 1; min-width: 0; }
+  .row-word { font-size: 16px; font-weight: 600; letter-spacing: -.1px; }
+  .row-ipa { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+  .row-cn { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .tag { font-size: 12px; padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex: none; }
+  .tag-new { background: #F0F0EC; color: var(--muted); }
+  .tag-learning { background: var(--warn-soft); color: var(--warn); }
+  .tag-known { background: var(--accent-soft); color: var(--accent); }
+
+  .empty {
+    text-align: center; padding: 56px 20px; color: var(--muted);
+    background: var(--surface); border: 1px dashed #D9D9D2; border-radius: 16px;
+  }
+  .empty .big { font-size: 40px; margin-bottom: 10px; line-height: 1; }
+  .empty p { margin: 0; font-size: 14px; line-height: 1.7; }
+  .empty .sub { font-size: 13px; color: var(--faint); margin-top: 4px; }
+
+  /* ---------- mistakes ---------- */
+  .list-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .list-head p { margin: 0; font-size: 14px; color: var(--muted); }
+  .list-head p b { color: var(--ink); font-weight: 600; }
+  .btn-primary {
+    border: 0; background: var(--accent); color: #fff;
+    padding: 11px 20px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background .15s, transform .08s;
+  }
+  .btn-primary:hover { background: #296B50; }
+  .btn-primary:active { transform: scale(.98); }
+  .ghost-btn {
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    font-size: 12px; padding: 5px 10px; border-radius: 8px; cursor: pointer;
+    white-space: nowrap; transition: border-color .15s, color .15s, background .15s;
+  }
+  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .wrong-cnt { font-size: 12px; color: var(--warn); background: var(--warn-soft); padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex: none; }
+
+  /* ---------- progress ---------- */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .metric {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px 18px;
+  }
+  .metric .label { font-size: 13px; color: var(--muted); }
+  .metric .value { font-size: 28px; font-weight: 650; margin-top: 6px; letter-spacing: -.5px; line-height: 1.1; }
+  .metric .value small { font-size: 14px; font-weight: 400; color: var(--faint); letter-spacing: 0; }
+  .metric.total .value { color: var(--ink); }
+  .metric.known .value { color: var(--accent); }
+  .metric.learning .value { color: var(--warn); }
+  .metric.new .value { color: var(--muted); }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 20px 22px;
+  }
+  .panel + .panel { margin-top: 14px; }
+  .panel-title { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
+
+  .prog-cat + .prog-cat { margin-top: 18px; }
+  .prog-head { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 8px; }
+  .prog-head .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .prog-head b { font-weight: 600; }
+  .prog-head .en { color: var(--faint); font-size: 12px; }
+  .prog-head .prog-num { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .prog-sub { font-size: 12px; color: var(--faint); margin-top: 6px; }
+
+  .reset-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .reset-row p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .danger-link {
+    border: 1px solid #EAD5CF; background: #fff; color: var(--warn);
+    padding: 9px 16px; border-radius: 10px; font-size: 13px; cursor: pointer;
+    white-space: nowrap; transition: background .15s, border-color .15s;
+  }
+  .danger-link:hover { background: #FDF5F3; border-color: var(--warn); }
+
+  /* ---------- modal ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(20, 24, 28, .42);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay.open { display: flex; animation: fadeIn .16s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    position: relative; background: var(--surface); border-radius: 22px;
+    width: 100%; max-width: 430px; padding: 30px 26px 24px;
+    text-align: center; box-shadow: 0 20px 60px rgba(20, 24, 28, .2);
+    animation: pop .2s ease; max-height: 90vh; overflow-y: auto;
+  }
+  @keyframes pop { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: none; } }
+  .modal-close {
+    position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
+    border-radius: 50%; border: 0; background: transparent; cursor: pointer;
+    font-size: 20px; line-height: 1; color: var(--faint); transition: background .15s, color .15s;
+  }
+  .modal-close:hover { background: #F0F0EC; color: var(--ink); }
+  .modal .tile { margin: 0 auto 14px; width: 76px; height: 76px; font-size: 42px; border-radius: 20px; }
+  .m-word { font-size: 30px; font-weight: 650; letter-spacing: -.4px; line-height: 1.15; }
+  .m-ipa { font-size: 14px; color: var(--muted); margin-top: 5px; }
+  .m-cn { font-size: 19px; font-weight: 600; margin-top: 10px; }
+  .modal .ex-box { margin: 16px auto 0; text-align: left; }
+  .m-actions { margin-top: 18px; }
+  .speak-wide {
+    width: 100%; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    border: 1px solid var(--line); background: #fff; color: #3F464D; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .speak-wide:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .m-status { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+  .m-status-label { font-size: 12px; color: var(--faint); display: block; margin-bottom: 8px; }
+  .seg { display: inline-flex; background: #F0F0EC; padding: 3px; border-radius: 11px; gap: 2px; }
+  .seg button {
+    border: 0; background: transparent; cursor: pointer;
+    font-size: 13px; color: var(--muted); padding: 7px 14px; border-radius: 9px;
+    transition: background .15s, color .15s;
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button.on[data-st="known"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .seg button.on[data-st="learning"] { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+  .seg button.on[data-st="new"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 14px);
+    background: #1C2126; color: #fff; font-size: 13px; padding: 10px 18px;
+    border-radius: 10px; opacity: 0; pointer-events: none;
+    transition: opacity .22s, transform .22s; z-index: 80; max-width: 86vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 720px) {
+    .top-inner { padding: 10px 14px; gap: 10px; }
+    .brand-sub { display: none; }
+    .brand-name { font-size: 14px; }
+    .tab { padding: 6px 11px; font-size: 13px; }
+    .stat { display: none; }
+    main { padding: 18px 14px 56px; }
+    .card { height: 420px; }
+    .face { padding: 24px 18px; }
+    .word { font-size: 36px; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .kbd-hint { display: none; }
+    .row-ipa { display: none; }
+    .word-row { gap: 10px; padding: 10px 12px; }
+    .tab .badge { position: relative; top: -1px; }
+  }
+  @media (max-width: 420px) {
+    .brand-name { display: none; }
+    .tab { padding: 6px 9px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="brand-mark">W</div>
+      <div>
+        <div class="brand-name">WordCards 单词卡</div>
+        <div class="brand-sub">按主题学英语单词</div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="study">学习</button>
+      <button class="tab" data-view="browse">词库</button>
+      <button class="tab" data-view="mistakes">错词本 <span class="badge" id="mistakeBadge" hidden>0</span></button>
+      <button class="tab" data-view="progress">进度</button>
+    </nav>
+    <div class="stat" id="headerStat">已掌握 <b>0</b> / 59</div>
+  </div>
+</header>
+
+<main>
+  <!-- ===== 学习 ===== -->
+  <section class="view active" id="view-study">
+    <div class="cat-pills" id="catPills"></div>
+    <div class="study-stage">
+      <div id="studyMain">
+        <div class="study-meta">
+          <span id="studyMeta"></span>
+          <span id="studyLeft"></span>
+        </div>
+        <div class="progress study-progress"><i id="studyBar"></i></div>
+
+        <div class="card-scene">
+          <div class="card" id="cardEl" tabindex="0" role="button" aria-label="单词卡片，点击翻面">
+            <div class="face front">
+              <div class="tile" id="fTile"><span id="fEmoji"></span></div>
+              <div class="word" id="fWord"></div>
+              <div class="ipa" id="fIpa"></div>
+              <button class="speak speak-front" id="fSpeak" aria-label="朗读单词" title="朗读单词"></button>
+              <div class="hint">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.5-7.1"/><path d="M21 3v6h-6"/></svg>
+                点击卡片查看释义
+              </div>
+            </div>
+            <div class="face back">
+              <button class="speak back-speak" id="bSpeak" aria-label="朗读单词" title="朗读单词"></button>
+              <div class="word-sm" id="bWord"></div>
+              <div class="ipa-sm" id="bIpa"></div>
+              <div class="cn" id="bCn"></div>
+              <div class="ex-box">
+                <div class="ex" id="bEx"></div>
+                <div class="ex-cn" id="bExCn"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-again" id="btnAgain">还不熟</button>
+          <button class="btn btn-known" id="btnKnown">认识了</button>
+        </div>
+        <div class="kbd-hint"><kbd>空格</kbd> 翻面 · <kbd>1</kbd> 还不熟 · <kbd>2</kbd> 认识了</div>
+      </div>
+
+      <div class="done" id="studyDone" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== 词库 ===== -->
+  <section class="view" id="view-browse">
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input type="search" id="searchInput" placeholder="搜索英文或中文，例如 carrot / 胡萝卜" autocomplete="off">
+      </div>
+      <div class="filter-pills" id="browsePills"></div>
+    </div>
+    <div id="browseList"></div>
+  </section>
+
+  <!-- ===== 错词本 ===== -->
+  <section class="view" id="view-mistakes">
+    <div id="mistakesWrap"></div>
+  </section>
+
+  <!-- ===== 进度 ===== -->
+  <section class="view" id="view-progress">
+    <div id="progressWrap"></div>
+  </section>
+</main>
+
+<!-- ===== 单词详情弹窗 ===== -->
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mWord">
+    <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <div class="tile" id="mTile"></div>
+    <div class="m-word" id="mWord"></div>
+    <div class="m-ipa" id="mIpa"></div>
+    <div class="m-cn" id="mCn"></div>
+    <div class="ex-box">
+      <div class="ex" id="mEx"></div>
+      <div class="ex-cn" id="mExCn"></div>
+    </div>
+    <div class="m-actions">
+      <button class="speak-wide" id="mSpeakBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        朗读单词
+      </button>
+    </div>
+    <div class="m-status">
+      <span class="m-status-label">标记为</span>
+      <div class="seg" id="mSeg">
+        <button data-st="new">未学</button>
+        <button data-st="learning">学习中</button>
+        <button data-st="known">已掌握</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================= 数据 ======================= */
+  const CATS = {
+    vegetables: { name: '蔬菜', en: 'Vegetables', color: '#2B6B47', tint: '#EAF4EC' },
+    jobs:       { name: '职业', en: 'Jobs',       color: '#2C5A99', tint: '#EAF0FA' },
+    art:        { name: '艺术', en: 'Art',        color: '#5D45A0', tint: '#F0ECFA' }
+  };
+  const CAT_ORDER = ['vegetables', 'jobs', 'art'];
+
+  const WORDS = [
+    /* ---------- 蔬菜 Vegetables ---------- */
+    { id: 'v1',  cat: 'vegetables', word: 'carrot',       ipa: '/ˈkærət/',            cn: '胡萝卜',   emoji: '🥕', ex: 'I planted a carrot in the garden.',              exCn: '我在花园里种了一根胡萝卜。' },
+    { id: 'v2',  cat: 'vegetables', word: 'tomato',       ipa: '/təˈmɑːtoʊ/',         cn: '番茄',     emoji: '🍅', ex: 'She added a fresh tomato to the salad.',         exCn: '她往沙拉里加了一个新鲜番茄。' },
+    { id: 'v3',  cat: 'vegetables', word: 'potato',       ipa: '/pəˈteɪtoʊ/',         cn: '土豆',     emoji: '🥔', ex: 'Would you like a baked potato with dinner?',     exCn: '晚餐要不要来个烤土豆？' },
+    { id: 'v4',  cat: 'vegetables', word: 'sweet potato', ipa: '/ˌswiːt pəˈteɪtoʊ/',  cn: '红薯',     emoji: '🍠', ex: 'This sweet potato soup is warm and creamy.',     exCn: '这碗红薯汤又暖又浓。' },
+    { id: 'v5',  cat: 'vegetables', word: 'onion',        ipa: '/ˈʌnjən/',            cn: '洋葱',     emoji: '🧅', ex: 'Cutting an onion always makes me cry.',          exCn: '切洋葱总是让我流泪。' },
+    { id: 'v6',  cat: 'vegetables', word: 'garlic',       ipa: '/ˈɡɑːrlɪk/',          cn: '大蒜',     emoji: '🧄', ex: 'Add two cloves of garlic to the pan.',           exCn: '往锅里加两瓣大蒜。' },
+    { id: 'v7',  cat: 'vegetables', word: 'cabbage',      ipa: '/ˈkæbɪdʒ/',           cn: '卷心菜',   emoji: '🥬', ex: 'We made a simple cabbage salad for lunch.',      exCn: '午餐我们做了一份简单的卷心菜沙拉。' },
+    { id: 'v8',  cat: 'vegetables', word: 'broccoli',     ipa: '/ˈbrɑːkəli/',         cn: '西兰花',   emoji: '🥦', ex: 'Broccoli is rich in vitamins.',                  exCn: '西兰花富含维生素。' },
+    { id: 'v9',  cat: 'vegetables', word: 'cucumber',     ipa: '/ˈkjuːkʌmbər/',       cn: '黄瓜',     emoji: '🥒', ex: 'Slice the cucumber and put it in the bowl.',     exCn: '把黄瓜切片放进碗里。' },
+    { id: 'v10', cat: 'vegetables', word: 'eggplant',     ipa: '/ˈeɡplɑːnt/',         cn: '茄子',     emoji: '🍆', ex: 'My mother cooks eggplant with garlic and soy sauce.', exCn: '我妈妈用大蒜和酱油烧茄子。' },
+    { id: 'v11', cat: 'vegetables', word: 'bell pepper',  ipa: '/ˈbel ˌpepər/',       cn: '甜椒',     emoji: '🫑', ex: 'Dice the red bell pepper into small pieces.',    exCn: '把红甜椒切成小丁。' },
+    { id: 'v12', cat: 'vegetables', word: 'chili',        ipa: '/ˈtʃɪli/',            cn: '辣椒',     emoji: '🌶️', ex: 'This chili is too hot for me.',                  exCn: '这个辣椒对我来说太辣了。' },
+    { id: 'v13', cat: 'vegetables', word: 'mushroom',     ipa: '/ˈmʌʃrʊm/',           cn: '蘑菇',     emoji: '🍄', ex: 'I like mushroom soup on cold days.',             exCn: '天冷的时候我喜欢喝蘑菇汤。' },
+    { id: 'v14', cat: 'vegetables', word: 'spinach',      ipa: '/ˈspɪnɪtʃ/',          cn: '菠菜',     emoji: '🌿', ex: 'Cook the spinach for just one minute.',          exCn: '菠菜只需煮一分钟。' },
+    { id: 'v15', cat: 'vegetables', word: 'pumpkin',      ipa: '/ˈpʌmpkɪn/',          cn: '南瓜',     emoji: '🎃', ex: 'We carved a pumpkin for Halloween.',             exCn: '我们为万圣节刻了一个南瓜。' },
+    { id: 'v16', cat: 'vegetables', word: 'corn',         ipa: '/kɔːrn/',             cn: '玉米',     emoji: '🌽', ex: 'Roasted corn is a popular street snack.',        exCn: '烤玉米是很受欢迎的街头小吃。' },
+    { id: 'v17', cat: 'vegetables', word: 'lettuce',      ipa: '/ˈletɪs/',            cn: '生菜',     emoji: '🥗', ex: 'Wash the lettuce before you make the sandwich.', exCn: '做三明治前先把生菜洗干净。' },
+    { id: 'v18', cat: 'vegetables', word: 'celery',       ipa: '/ˈseləri/',           cn: '芹菜',     emoji: '🌱', ex: 'Celery is crunchy and low in calories.',         exCn: '芹菜爽脆而且热量低。' },
+    { id: 'v19', cat: 'vegetables', word: 'avocado',      ipa: '/ˈævəkɑːdoʊ/',        cn: '牛油果',   emoji: '🥑', ex: 'Mash the avocado and spread it on toast.',       exCn: '把牛油果捣碎，抹在吐司上。' },
+
+    /* ---------- 职业 Jobs ---------- */
+    { id: 'j1',  cat: 'jobs', word: 'teacher',        ipa: '/ˈtiːtʃər/',          cn: '老师',       emoji: '👩‍🏫', ex: 'Our English teacher explains grammar clearly.',          exCn: '我们的英语老师语法讲得很清楚。' },
+    { id: 'j2',  cat: 'jobs', word: 'doctor',         ipa: '/ˈdɑːktər/',          cn: '医生',       emoji: '🩺', ex: 'The doctor told him to rest for a week.',               exCn: '医生让他休息一周。' },
+    { id: 'j3',  cat: 'jobs', word: 'nurse',          ipa: '/nɜːrs/',             cn: '护士',       emoji: '👩‍⚕️', ex: 'The nurse checked my temperature first.',              exCn: '护士先给我量了体温。' },
+    { id: 'j4',  cat: 'jobs', word: 'engineer',       ipa: '/ˌendʒɪˈnɪr/',        cn: '工程师',     emoji: '👷', ex: 'The engineer designed a bridge across the river.',      exCn: '这位工程师设计了一座跨河大桥。' },
+    { id: 'j5',  cat: 'jobs', word: 'police officer', ipa: '/pəˈliːs ˌɔːfɪsər/',  cn: '警察',       emoji: '👮', ex: 'A police officer helped us cross the street.',          exCn: '一位警察帮我们过了马路。' },
+    { id: 'j6',  cat: 'jobs', word: 'firefighter',    ipa: '/ˈfaɪərfaɪtər/',      cn: '消防员',     emoji: '👨‍🚒', ex: 'The firefighter carried the child out of the building.', exCn: '消防员把孩子从楼里抱了出来。' },
+    { id: 'j7',  cat: 'jobs', word: 'chef',           ipa: '/ʃef/',               cn: '厨师',       emoji: '👨‍🍳', ex: 'The chef cooked a wonderful meal for us.',              exCn: '这位厨师为我们做了一顿美餐。' },
+    { id: 'j8',  cat: 'jobs', word: 'driver',         ipa: '/ˈdraɪvər/',          cn: '司机',       emoji: '🚗', ex: 'The bus driver waited for the old man.',                exCn: '公交车司机等着那位老人。' },
+    { id: 'j9',  cat: 'jobs', word: 'farmer',         ipa: '/ˈfɑːrmər/',          cn: '农民',       emoji: '👨‍🌾', ex: 'The farmer gets up early to pick vegetables.',          exCn: '农民早早起床摘蔬菜。' },
+    { id: 'j10', cat: 'jobs', word: 'pilot',          ipa: '/ˈpaɪlət/',           cn: '飞行员',     emoji: '👨‍✈️', ex: 'The pilot landed the plane safely.',                    exCn: '飞行员让飞机安全着陆。' },
+    { id: 'j11', cat: 'jobs', word: 'lawyer',         ipa: '/ˈlɔːjər/',           cn: '律师',       emoji: '⚖️', ex: 'She asked a lawyer for advice before signing.',         exCn: '签字前她请教了律师的意见。' },
+    { id: 'j12', cat: 'jobs', word: 'accountant',     ipa: '/əˈkaʊntənt/',        cn: '会计',       emoji: '🧾', ex: 'The accountant checks every bill carefully.',           exCn: '会计仔细核对每一张账单。' },
+    { id: 'j13', cat: 'jobs', word: 'designer',       ipa: '/dɪˈzaɪnər/',         cn: '设计师',     emoji: '✏️', ex: 'The designer made a new logo for the shop.',            exCn: '设计师为这家店设计了一个新标志。' },
+    { id: 'j14', cat: 'jobs', word: 'programmer',     ipa: '/ˈproʊɡræmər/',       cn: '程序员',     emoji: '👨‍💻', ex: 'He works as a programmer at a tech company.',           exCn: '他在一家科技公司当程序员。' },
+    { id: 'j15', cat: 'jobs', word: 'scientist',      ipa: '/ˈsaɪəntɪst/',        cn: '科学家',     emoji: '🔬', ex: 'The scientist studies how plants grow.',                exCn: '这位科学家研究植物如何生长。' },
+    { id: 'j16', cat: 'jobs', word: 'writer',         ipa: '/ˈraɪtər/',           cn: '作家',       emoji: '✍️', ex: 'The writer spent three years on her first novel.',      exCn: '这位作家花了三年写她的第一部小说。' },
+    { id: 'j17', cat: 'jobs', word: 'journalist',     ipa: '/ˈdʒɜːrnəlɪst/',      cn: '记者',       emoji: '📰', ex: 'The journalist interviewed people on the street.',      exCn: '记者在街上采访路人。' },
+    { id: 'j18', cat: 'jobs', word: 'pharmacist',     ipa: '/ˈfɑːrməsɪst/',       cn: '药剂师',     emoji: '💊', ex: 'The pharmacist explained how to take the medicine.',    exCn: '药剂师解释了怎么服药。' },
+    { id: 'j19', cat: 'jobs', word: 'electrician',    ipa: '/ɪˌlekˈtrɪʃn/',       cn: '电工',       emoji: '🔌', ex: 'We called an electrician to fix the lights.',           exCn: '我们叫了电工来修灯。' },
+    { id: 'j20', cat: 'jobs', word: 'waiter',         ipa: '/ˈweɪtər/',           cn: '服务员',     emoji: '🤵', ex: 'The waiter brought us the menu right away.',            exCn: '服务员马上给我们拿来了菜单。' },
+
+    /* ---------- 艺术 Art ---------- */
+    { id: 'a1',  cat: 'art', word: 'art',          ipa: '/ɑːrt/',                cn: '艺术',        emoji: '🎨', ex: 'Art can express feelings that words cannot.',        exCn: '艺术能表达言语无法表达的情感。' },
+    { id: 'a2',  cat: 'art', word: 'painter',      ipa: '/ˈpeɪntər/',            cn: '画家',        emoji: '👨‍🎨', ex: 'The painter worked in a small sunny studio.',        exCn: '这位画家在一间阳光充足的小画室里工作。' },
+    { id: 'a3',  cat: 'art', word: 'painting',     ipa: '/ˈpeɪntɪŋ/',            cn: '画作；油画',  emoji: '🖼️', ex: 'This painting hangs in the city museum.',            exCn: '这幅画挂在市博物馆里。' },
+    { id: 'a4',  cat: 'art', word: 'brush',        ipa: '/brʌʃ/',                cn: '画笔',        emoji: '🖌️', ex: 'Dip the brush in water before using it.',            exCn: '用之前先把画笔蘸点水。' },
+    { id: 'a5',  cat: 'art', word: 'crayon',       ipa: '/ˈkreɪən/',             cn: '蜡笔',        emoji: '🖍️', ex: 'The child drew a rainbow with crayons.',             exCn: '孩子用蜡笔画了一道彩虹。' },
+    { id: 'a6',  cat: 'art', word: 'sketch',       ipa: '/sketʃ/',               cn: '素描；速写',  emoji: '📝', ex: 'He made a quick sketch of the old house.',           exCn: '他给那座老房子画了一张速写。' },
+    { id: 'a7',  cat: 'art', word: 'portrait',     ipa: '/ˈpɔːrtrət/',           cn: '肖像',        emoji: '👤', ex: 'She painted a portrait of her grandmother.',         exCn: '她画了一幅祖母的肖像。' },
+    { id: 'a8',  cat: 'art', word: 'landscape',    ipa: '/ˈlændskeɪp/',          cn: '风景画',      emoji: '🏞️', ex: 'The landscape shows mountains at sunset.',           exCn: '这幅风景画描绘了日落时的群山。' },
+    { id: 'a9',  cat: 'art', word: 'sculpture',    ipa: '/ˈskʌlptʃər/',          cn: '雕塑',        emoji: '🗿', ex: 'The museum bought a large stone sculpture.',         exCn: '博物馆买下了一件大型石雕。' },
+    { id: 'a10', cat: 'art', word: 'statue',       ipa: '/ˈstætʃuː/',            cn: '雕像',        emoji: '🗽', ex: 'Tourists gather around the statue to take photos.',  exCn: '游客们围在雕像旁拍照。' },
+    { id: 'a11', cat: 'art', word: 'gallery',      ipa: '/ˈɡæləri/',             cn: '画廊',        emoji: '🏛️', ex: 'A new gallery opened near the station.',             exCn: '车站附近新开了一家画廊。' },
+    { id: 'a12', cat: 'art', word: 'museum',       ipa: '/mjuˈziːəm/',           cn: '博物馆',      emoji: '🏺', ex: 'We spent the whole afternoon in the museum.',        exCn: '我们在博物馆待了一整个下午。' },
+    { id: 'a13', cat: 'art', word: 'watercolor',   ipa: '/ˈwɔːtərkʌlər/',        cn: '水彩',        emoji: '💧', ex: 'She loves painting flowers in watercolor.',          exCn: '她喜欢用水彩画花。' },
+    { id: 'a14', cat: 'art', word: 'photograph',   ipa: '/ˈfoʊtəɡræf/',          cn: '照片',        emoji: '📷', ex: 'This photograph was taken fifty years ago.',         exCn: '这张照片是五十年前拍的。' },
+    { id: 'a15', cat: 'art', word: 'photographer', ipa: '/fəˈtɑːɡrəfər/',        cn: '摄影师',      emoji: '📸', ex: 'The photographer asked us to stand closer together.', exCn: '摄影师让我们站近一点。' },
+    { id: 'a16', cat: 'art', word: 'design',       ipa: '/dɪˈzaɪn/',             cn: '设计',        emoji: '📐', ex: 'Good design makes things easier to use.',            exCn: '好的设计让东西更好用。' },
+    { id: 'a17', cat: 'art', word: 'color',        ipa: '/ˈkʌlər/',              cn: '色彩',        emoji: '🌈', ex: 'The artist uses bright color in every painting.',    exCn: '这位艺术家每幅画都用鲜艳的色彩。' },
+    { id: 'a18', cat: 'art', word: 'music',        ipa: '/ˈmjuːzɪk/',            cn: '音乐',        emoji: '🎵', ex: 'Music helps me relax after work.',                   exCn: '音乐帮我下班后放松。' },
+    { id: 'a19', cat: 'art', word: 'dance',        ipa: '/dæns/',                cn: '舞蹈',        emoji: '💃', ex: 'They learned a traditional dance for the festival.', exCn: '他们为节日学了一支传统舞蹈。' },
+    { id: 'a20', cat: 'art', word: 'theater',      ipa: '/ˈθiːətər/',            cn: '戏剧；剧场',  emoji: '🎭', ex: 'We watched a play at the theater last night.',       exCn: '昨晚我们在剧场看了一场戏。' }
+  ];
+
+  const WORD_MAP = {};
+  const CAT_WORDS = {};
+  WORDS.forEach(function (w) { WORD_MAP[w.id] = w; (CAT_WORDS[w.cat] = CAT_WORDS[w.cat] || []).push(w); });
+
+  /* ======================= 状态 ======================= */
+  const STORAGE_KEY = 'wordcards_state_v1';
+  const state = { status: {}, wrong: {}, lastCat: 'vegetables' };
+
+  (function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s && typeof s === 'object') {
+        if (s.status && typeof s.status === 'object') {
+          Object.keys(s.status).forEach(function (k) { if (WORD_MAP[k] && (s.status[k] === 'known' || s.status[k] === 'learning')) state.status[k] = s.status[k]; });
+        }
+        if (s.wrong && typeof s.wrong === 'object') {
+          Object.keys(s.wrong).forEach(function (k) { if (WORD_MAP[k] && typeof s.wrong[k] === 'number') state.wrong[k] = s.wrong[k]; });
+        }
+        if (s.lastCat && CATS[s.lastCat]) state.lastCat = s.lastCat;
+      }
+    } catch (e) { /* 忽略损坏的本地数据 */ }
+  })();
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 隐私模式下可能失败 */ }
+  }
+
+  function counts() {
+    let known = 0, learning = 0;
+    Object.keys(state.status).forEach(function (id) {
+      if (state.status[id] === 'known') known++;
+      else if (state.status[id] === 'learning') learning++;
+    });
+    return { total: WORDS.length, known: known, learning: learning, fresh: WORDS.length - known - learning };
+  }
+
+  function mistakeWords() {
+    return WORDS.filter(function (w) { return state.status[w.id] === 'learning'; })
+      .sort(function (a, b) { return (state.wrong[b.id] || 0) - (state.wrong[a.id] || 0); });
+  }
+
+  function setStatus(id, st) {
+    if (st === 'new') {
+      delete state.status[id];
+      delete state.wrong[id];
+    } else if (st === 'learning') {
+      state.status[id] = 'learning';
+      state.wrong[id] = state.wrong[id] || 1;
+    } else if (st === 'known') {
+      state.status[id] = 'known';
+      delete state.wrong[id];
+    }
+    saveState();
+  }
+
+  /* ======================= 小工具 ======================= */
+  const $ = function (id) { return document.getElementById(id); };
+  const SPK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  /* ======================= 朗读 ======================= */
+  let voices = [];
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) return;
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+  }
+  loadVoices();
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { window.speechSynthesis.onvoiceschanged = loadVoices; }
+  }
+  function pickVoice() {
+    if (!voices.length) loadVoices();
+    const en = voices.filter(function (v) { return /^en(-|_|$)/i.test(v.lang); });
+    if (!en.length) return null;
+    const preferred = en.find(function (v) { return /^en[-_]US/i.test(v.lang) && /natural|google us|aria|jenny|guy|zira|david|samantha/i.test(v.name); });
+    if (preferred) return preferred;
+    const us = en.find(function (v) { return /^en[-_]US/i.test(v.lang); });
+    return us || en[0];
+  }
+  function speak(text, btn) {
+    if (!('speechSynthesis' in window)) { toast('当前浏览器不支持语音朗读'); return; }
+    const synth = window.speechSynthesis;
+    try { synth.cancel(); } catch (e) {}
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.9;
+    const v = pickVoice();
+    if (v) u.voice = v;
+    if (btn) {
+      btn.classList.add('speaking');
+      const done = function () { btn.classList.remove('speaking'); };
+      u.onend = done;
+      u.onerror = done;
+    }
+    try { synth.speak(u); } catch (e) { toast('朗读失败，请再试一次'); }
+  }
+
+  /* ======================= 视图切换 ======================= */
+  let view = 'study';
+  function switchView(v) {
+    view = v;
+    document.querySelectorAll('#tabs .tab').forEach(function (t) {
+      t.classList.toggle('active', t.dataset.view === v);
+    });
+    document.querySelectorAll('.view').forEach(function (s) {
+      s.classList.toggle('active', s.id === 'view-' + v);
+    });
+    if (v === 'browse') renderBrowse();
+    if (v === 'mistakes') renderMistakes();
+    if (v === 'progress') renderProgress();
+    if (v === 'study') renderStudy();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('tabs').addEventListener('click', function (e) {
+    const t = e.target.closest('.tab');
+    if (!t) return;
+    if (t.dataset.view === 'mistakes' && view !== 'mistakes') { /* 照常进入 */ }
+    switchView(t.dataset.view);
+  });
+
+  /* ======================= 顶部信息 ======================= */
+  function updateHeader() {
+    const c = counts();
+    $('headerStat').innerHTML = '已掌握 <b>' + c.known + '</b> / ' + c.total;
+    const m = mistakWordsCount();
+    const badge = $('mistakeBadge');
+    badge.textContent = m;
+    badge.hidden = m === 0;
+  }
+  function mistakWordsCount() {
+    let n = 0;
+    Object.keys(state.status).forEach(function (id) { if (state.status[id] === 'learning') n++; });
+    return n;
+  }
+
+  /* ======================= 学习模式 ======================= */
+  let session = null;
+
+  function renderPills() {
+    const wrap = $('catPills');
+    let html = '';
+    CAT_ORDER.forEach(function (key) {
+      const c = CATS[key];
+      const total = CAT_WORDS[key].length;
+      const active = session && session.mode === 'category' && session.cat === key;
+      const style = active ? ' style="border-color:' + c.color + ';background:' + c.tint + ';color:' + c.color + '"' : '';
+      html += '<button class="pill' + (active ? ' active' : '') + '" data-cat="' + key + '"' + style + '>' +
+        '<span class="dot" style="background:' + c.color + '"></span>' + c.name +
+        '<span class="cnt">' + total + '</span></button>';
+    });
+    const mCount = mistakWordsCount();
+    if (mCount > 0 || (session && session.mode === 'mistakes')) {
+      const active = session && session.mode === 'mistakes';
+      const style = active ? ' style="border-color:var(--warn);background:var(--warn-soft);color:var(--warn)"' : '';
+      html += '<button class="pill' + (active ? ' active' : '') + '" data-cat="__mistakes"' + style + '>' +
+        '<span class="dot" style="background:var(--warn)"></span>错词复习<span class="cnt">' + mCount + '</span></button>';
+    }
+    wrap.innerHTML = html;
+  }
+
+  $('catPills').addEventListener('click', function (e) {
+    const p = e.target.closest('[data-cat]');
+    if (!p) return;
+    if (p.dataset.cat === '__mistakes') startMistakes();
+    else startCategory(p.dataset.cat);
+  });
+
+  function buildDeck(cat) {
+    const list = CAT_WORDS[cat];
+    const learning = list.filter(function (w) { return state.status[w.id] === 'learning'; })
+      .sort(function (a, b) { return (state.wrong[b.id] || 0) - (state.wrong[a.id] || 0); });
+    const fresh = list.filter(function (w) { return !state.status[w.id]; });
+    const known = list.filter(function (w) { return state.status[w.id] === 'known'; });
+    return learning.concat(fresh, known).map(function (w) { return w.id; });
+  }
+
+  function startCategory(cat) {
+    if (!CATS[cat]) cat = 'vegetables';
+    state.lastCat = cat;
+    saveState();
+    session = { mode: 'category', cat: cat, deck: buildDeck(cat), idx: 0, flipped: false, done: false, k: 0, l: 0 };
+    if (view !== 'study') switchView('study'); else renderStudy();
+    renderPills();
+  }
+
+  function startMistakes() {
+    const list = mistakWords();
+    if (!list.length) { toast('错词本是空的，先去学几张卡片吧'); return; }
+    session = { mode: 'mistakes', cat: null, deck: list.map(function (w) { return w.id; }), idx: 0, flipped: false, done: false, k: 0, l: 0 };
+    if (view !== 'study') switchView('study'); else renderStudy();
+    renderPills();
+  }
+
+  function currentWord() {
+    if (!session || session.done) return null;
+    return WORD_MAP[session.deck[session.idx]] || null;
+  }
+
+  function renderStudy() {
+    if (!session) { session = { mode: 'category', cat: state.lastCat, deck: buildDeck(state.lastCat), idx: 0, flipped: false, done: false, k: 0, l: 0 }; }
+    renderPills();
+    const main = $('studyMain');
+    const doneEl = $('studyDone');
+
+    if (session.done) {
+      main.hidden = true;
+      doneEl.hidden = false;
+      const c = counts();
+      const catName = session.mode === 'mistakes' ? '错词复习' : (CATS[session.cat] ? CATS[session.cat].name : '');
+      let sub = '这一轮认识了 <b>' + session.k + '</b> 个，还要再练 <b>' + session.l + '</b> 个。';
+      doneEl.innerHTML =
+        '<div class="done-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>' +
+        '<h3>' + (session.mode === 'mistakes' ? '错词复习完成' : catName + ' · 这一轮学完了') + '</h3>' +
+        '<p>' + sub + '目前全站已掌握 ' + c.known + ' / ' + c.total + ' 个词。</p>' +
+        '<div class="done-actions">' +
+          '<button class="btn btn-known" data-act="again">再学一轮</button>' +
+          '<button class="btn" data-act="browse">去词库看看</button>' +
+        '</div>';
+      updateHeader();
+      renderPills();
+      return;
+    }
+
+    main.hidden = false;
+    doneEl.hidden = true;
+
+    const w = currentWord();
+    if (!w) { session.done = true; renderStudy(); return; }
+    const c = CATS[w.cat];
+    const total = session.deck.length;
+    const pos = session.idx + 1;
+    const catLabel = session.mode === 'mistakes' ? '<b>错词复习</b>' : '<b>' + c.name + '</b>';
+    $('studyMeta').innerHTML = catLabel + ' · 第 ' + pos + ' / ' + total + ' 张';
+    $('studyLeft').textContent = total - session.idx > 1 ? '还剩 ' + (total - session.idx) + ' 张' : '最后一张';
+    $('studyBar').style.width = (session.idx / total * 100) + '%';
+
+    // front
+    $('fTile').style.background = c.tint;
+    $('fEmoji').textContent = w.emoji;
+    $('fWord').textContent = w.word;
+    $('fIpa').textContent = w.ipa;
+    $('fSpeak').innerHTML = SPK_SVG;
+    $('fSpeak').dataset.speak = w.word;
+    // back
+    $('bSpeak').innerHTML = SPK_SVG;
+    $('bSpeak').dataset.speak = w.word;
+    $('bWord').textContent = w.word;
+    $('bIpa').textContent = w.ipa;
+    $('bCn').textContent = w.cn;
+    $('bEx').textContent = w.ex;
+    $('bExCn').textContent = w.exCn;
+
+    const card = $('cardEl');
+    card.classList.toggle('flipped', session.flipped);
+    card.setAttribute('aria-label', w.word + '，点击卡片查看释义');
+    updateHeader();
+  }
+
+  function toggleFlip() {
+    if (!session || session.done) return;
+    session.flipped = !session.flipped;
+    $('cardEl').classList.toggle('flipped', session.flipped);
+  }
+
+  function mark(st) {
+    if (!session || session.done) return;
+    const w = currentWord();
+    if (!w) return;
+    if (st === 'known') {
+      setStatus(w.id, 'known');
+      session.k++;
+    } else {
+      const n = state.wrong[w.id] || 0;
+      setStatus(w.id, 'learning');
+      if (n > 0) state.wrong[w.id] = n + 1;
+      saveState();
+      session.l++;
+    }
+    session.idx++;
+    session.flipped = false;
+    if (session.idx >= session.deck.length) session.done = true;
+    renderStudy();
+    if (view === 'browse') renderBrowse();
+    if (view === 'mistakes') renderMistakes();
+    if (view === 'progress') renderProgress();
+  }
+
+  $('cardEl').addEventListener('click', function (e) {
+    const sp = e.target.closest('[data-speak]');
+    if (sp) { speak(sp.dataset.speak, sp); return; }
+    toggleFlip();
+  });
+  $('btnAgain').addEventListener('click', function (e) { e.currentTarget.blur(); mark('learning'); });
+  $('btnKnown').addEventListener('click', function (e) { e.currentTarget.blur(); mark('known'); });
+
+  $('studyDone').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    if (b.dataset.act === 'browse') { switchView('browse'); return; }
+    if (b.dataset.act === 'again') {
+      if (session.mode === 'mistakes') {
+        if (mistakWords().length) startMistakes();
+        else { toast('错词都掌握了，真棒'); }
+      } else {
+        startCategory(session.cat);
+      }
+    }
+  });
+
+  /* ======================= 词库浏览 ======================= */
+  let browseCat = 'all';
+  let browseQuery = '';
+
+  function tagHtml(id) {
+    const st = state.status[id];
+    if (st === 'known') return '<span class="tag tag-known">已掌握</span>';
+    if (st === 'learning') return '<span class="tag tag-learning">学习中</span>';
+    return '<span class="tag tag-new">未学</span>';
+  }
+
+  function renderBrowsePills() {
+    const wrap = $('browsePills');
+    let html = '<button class="pill' + (browseCat === 'all' ? ' active' : '') + '" data-bcat="all"' +
+      (browseCat === 'all' ? ' style="border-color:var(--ink);background:var(--ink);color:#fff"' : '') + '>全部</button>';
+    CAT_ORDER.forEach(function (key) {
+      const c = CATS[key];
+      const active = browseCat === key;
+      html += '<button class="pill' + (active ? ' active' : '') + '" data-bcat="' + key + '"' +
+        (active ? ' style="border-color:' + c.color + ';background:' + c.tint + ';color:' + c.color + '"' : '') + '>' + c.name + '</button>';
+    });
+    wrap.innerHTML = html;
+  }
+
+  function renderBrowse() {
+    renderBrowsePills();
+    const q = browseQuery.trim().toLowerCase();
+    const wrap = $('browseList');
+    let html = '';
+    let shown = 0;
+
+    CAT_ORDER.forEach(function (key) {
+      if (browseCat !== 'all' && browseCat !== key) return;
+      const c = CATS[key];
+      const items = WORDS.filter(function (w) {
+        if (w.cat !== key) return false;
+        if (!q) return true;
+        return w.word.toLowerCase().indexOf(q) !== -1 || w.cn.indexOf(q) !== -1;
+      });
+      if (!items.length) return;
+      shown += items.length;
+      let rows = '';
+      items.forEach(function (w) {
+        rows +=
+          '<div class="word-row" data-open="' + w.id + '">' +
+            '<div class="row-emoji" style="background:' + c.tint + '">' + w.emoji + '</div>' +
+            '<div class="row-main">' +
+              '<div class="row-word">' + w.word + '<span class="row-ipa">' + w.ipa + '</span></div>' +
+              '<div class="row-cn">' + w.cn + '</div>' +
+            '</div>' +
+            tagHtml(w.id) +
+            '<button class="speak speak-sm" data-speak="' + w.word + '" aria-label="朗读 ' + w.word + '" title="朗读">' + SPK_SVG + '</button>' +
+          '</div>';
+      });
+      html +=
+        '<section class="cat-block">' +
+          '<h3 class="cat-title"><span class="dot" style="background:' + c.color + '"></span>' + c.name +
+          ' <span class="en">' + c.en + '</span> · ' + items.length + ' 词</h3>' +
+          '<div class="word-list">' + rows + '</div>' +
+        '</section>';
+    });
+
+    if (!shown) {
+      html = '<div class="empty"><div class="big">🔍</div><p>没有找到匹配的单词</p>' +
+        '<p class="sub">换个关键词试试，比如 “tomato” 或 “艺术”</p></div>';
+    }
+    wrap.innerHTML = html;
+  }
+
+  $('searchInput').addEventListener('input', function (e) {
+    browseQuery = e.target.value;
+    renderBrowse();
+  });
+  $('browsePills').addEventListener('click', function (e) {
+    const p = e.target.closest('[data-bcat]');
+    if (!p) return;
+    browseCat = p.dataset.bcat;
+    renderBrowse();
+  });
+  $('browseList').addEventListener('click', function (e) {
+    const sp = e.target.closest('[data-speak]');
+    if (sp) { speak(sp.dataset.speak, sp); return; }
+    const row = e.target.closest('[data-open]');
+    if (row) openModal(row.dataset.open);
+  });
+
+  /* ======================= 详情弹窗 ======================= */
+  let modalId = null;
+  function openModal(id) {
+    const w = WORD_MAP[id];
+    if (!w) return;
+    modalId = id;
+    const c = CATS[w.cat];
+    $('mTile').style.background = c.tint;
+    $('mTile').textContent = w.emoji;
+    $('mWord').textContent = w.word;
+    $('mIpa').textContent = w.ipa;
+    $('mCn').textContent = w.cn;
+    $('mEx').textContent = w.ex;
+    $('mExCn').textContent = w.exCn;
+    refreshModalSeg();
+    $('overlay').classList.add('open');
+    $('overlay').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    $('overlay').classList.remove('open');
+    $('overlay').setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    modalId = null;
+  }
+  function refreshModalSeg() {
+    if (!modalId) return;
+    const st = state.status[modalId] || 'new';
+    document.querySelectorAll('#mSeg button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.st === st);
+    });
+  }
+  $('modalClose').addEventListener('click', closeModal);
+  $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeModal(); });
+  $('mSpeakBtn').addEventListener('click', function () {
+    if (modalId) speak(WORD_MAP[modalId].word, $('mSpeakBtn'));
+  });
+  $('mSeg').addEventListener('click', function (e) {
+    const b = e.target.closest('button[data-st]');
+    if (!b || !modalId) return;
+    setStatus(modalId, b.dataset.st);
+    refreshModalSeg();
+    updateHeader();
+    renderBrowse();
+    renderMistakes();
+    renderProgress();
+    if (session && !session.done && view === 'study') renderPills();
+  });
+
+  /* ======================= 错词本 ======================= */
+  function renderMistakes() {
+    const wrap = $('mistakesWrap');
+    const list = mistakWords();
+    if (!list.length) {
+      wrap.innerHTML =
+        '<div class="empty"><div class="big">✨</div><p>错词本还是空的</p>' +
+        '<p class="sub">学习时点“还不熟”的单词会自动收进这里，方便集中复习</p></div>';
+      return;
+    }
+    let rows = '';
+    list.forEach(function (w) {
+      const c = CATS[w.cat];
+      const n = state.wrong[w.id] || 1;
+      rows +=
+        '<div class="word-row" data-open="' + w.id + '">' +
+          '<div class="row-emoji" style="background:' + c.tint + '">' + w.emoji + '</div>' +
+          '<div class="row-main">' +
+            '<div class="row-word">' + w.word + '<span class="row-ipa">' + w.ipa + '</span></div>' +
+            '<div class="row-cn">' + w.cn + ' · ' + c.name + '</div>' +
+          '</div>' +
+          '<span class="wrong-cnt">错 ' + n + ' 次</span>' +
+          '<button class="ghost-btn" data-know="' + w.id + '" title="标记为已掌握，移出错词本">已掌握</button>' +
+          '<button class="speak speak-sm" data-speak="' + w.word + '" aria-label="朗读 ' + w.word + '" title="朗读">' + SPK_SVG + '</button>' +
+        '</div>';
+    });
+    wrap.innerHTML =
+      '<div class="list-head">' +
+        '<p>共 <b>' + list.length + '</b> 个还没记牢的词，按错误次数从多到少排列</p>' +
+        '<button class="btn-primary" id="startMistakeBtn">开始复习错词</button>' +
+      '</div>' +
+      '<div class="word-list">' + rows + '</div>';
+  }
+
+  $('mistakesWrap').addEventListener('click', function (e) {
+    const sp = e.target.closest('[data-speak]');
+    if (sp) { speak(sp.dataset.speak, sp); return; }
+    const know = e.target.closest('[data-know]');
+    if (know) {
+      setStatus(know.dataset.know, 'known');
+      updateHeader();
+      renderMistakes();
+      renderProgress();
+      toast('已标记为掌握，移出错词本');
+      return;
+    }
+    if (e.target.closest('#startMistakeBtn')) { startMistakes(); return; }
+    const row = e.target.closest('[data-open]');
+    if (row) openModal(row.dataset.open);
+  });
+
+  /* ======================= 进度 ======================= */
+  function renderProgress() {
+    const c = counts();
+    const wrap = $('progressWrap');
+    const pct = c.total ? Math.round(c.known / c.total * 100) : 0;
+
+    let catsHtml = '';
+    CAT_ORDER.forEach(function (key) {
+      const cat = CATS[key];
+      const list = CAT_WORDS[key];
+      let known = 0, learning = 0;
+      list.forEach(function (w) {
+        if (state.status[w.id] === 'known') known++;
+        else if (state.status[w.id] === 'learning') learning++;
+      });
+      const fresh = list.length - known - learning;
+      const p = list.length ? Math.round(known / list.length * 100) : 0;
+      catsHtml +=
+        '<div class="prog-cat">' +
+          '<div class="prog-head">' +
+            '<span class="dot" style="background:' + cat.color + '"></span>' +
+            '<b>' + cat.name + '</b><span class="en">' + cat.en + '</span>' +
+            '<span class="prog-num">已掌握 ' + known + ' / ' + list.length + '（' + p + '%）</span>' +
+          '</div>' +
+          '<div class="progress"><i style="width:' + p + '%;background:' + cat.color + '"></i></div>' +
+          '<div class="prog-sub">学习中 ' + learning + ' · 未学 ' + fresh + '</div>' +
+        '</div>';
+    });
+
+    wrap.innerHTML =
+      '<div class="metrics">' +
+        '<div class="metric total"><div class="label">总词数</div><div class="value">' + c.total + '</div></div>' +
+        '<div class="metric known"><div class="label">已掌握</div><div class="value">' + c.known + '</div></div>' +
+        '<div class="metric learning"><div class="label">学习中</div><div class="value">' + c.learning + '</div></div>' +
+        '<div class="metric new"><div class="label">未学</div><div class="value">' + c.fresh + '</div></div>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="list-head" style="margin-bottom:10px">' +
+          '<h3 class="panel-title" style="margin:0">总体掌握度</h3>' +
+          '<span style="font-size:14px;color:var(--accent);font-weight:600">' + pct + '%</span>' +
+        '</div>' +
+        '<div class="progress" style="height:8px;margin-bottom:22px"><i style="width:' + pct + '%"></i></div>' +
+        '<h3 class="panel-title" style="margin-bottom:16px">各主题进度</h3>' +
+        catsHtml +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="reset-row">' +
+          '<p>学习记录只保存在这台设备的浏览器里，不会上传。想从头开始可以重置。</p>' +
+          '<button class="danger-link" data-act="reset">重置全部学习进度</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  $('progressWrap').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-act="reset"]');
+    if (!b) return;
+    if (window.confirm('确定要清空全部学习进度吗？已掌握和错词记录都会被清除，且无法恢复。')) {
+      state.status = {};
+      state.wrong = {};
+      saveState();
+      session = null;
+      updateHeader();
+      renderProgress();
+      if (view === 'study') startCategory(state.lastCat); else renderPills();
+      toast('学习进度已重置');
+    }
+  });
+
+  /* ======================= 键盘快捷键 ======================= */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modalId) { closeModal(); return; }
+    if (modalId) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (view !== 'study' || !session || session.done) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      e.preventDefault();
+      toggleFlip();
+    } else if (e.key === '1' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      mark('learning');
+    } else if (e.key === '2' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      mark('known');
+    }
+  });
+
+  /* ======================= 启动 ======================= */
+  updateHeader();
+  startCategory(state.lastCat);
+})();
+</script>
+</body>
+</html>
