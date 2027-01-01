@@ -86,7 +86,8 @@
   @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
   /* ---------- pills ---------- */
-  .cat-pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .cat-pills { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .cat-pills .pill { padding: 7px 12px; font-size: 13px; gap: 6px; }
   .pill {
     border: 1px solid var(--line); background: var(--surface);
     padding: 8px 16px; border-radius: 999px;
@@ -293,7 +294,7 @@
   .panel + .panel { margin-top: 14px; }
   .panel-title { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
 
-  .prog-cat + .prog-cat { margin-top: 18px; }
+  .prog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 36px; }
   .prog-head { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 8px; }
   .prog-head .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .prog-head b { font-weight: 600; }
@@ -378,6 +379,7 @@
     .face { padding: 24px 18px; }
     .word { font-size: 36px; }
     .metrics { grid-template-columns: repeat(2, 1fr); }
+    .prog-grid { grid-template-columns: 1fr; gap: 18px; }
     .kbd-hint { display: none; }
     .row-ipa { display: none; }
     .word-row { gap: 10px; padding: 10px 12px; }
@@ -406,7 +408,7 @@
       <button class="tab" data-view="mistakes">错词本 <span class="badge" id="mistakeBadge" hidden>0</span></button>
       <button class="tab" data-view="progress">进度</button>
     </nav>
-    <div class="stat" id="headerStat">已掌握 <b>0</b> / 59</div>
+    <div class="stat" id="headerStat">已掌握 <b>0</b> / 351</div>
   </div>
 </header>
 
@@ -518,11 +520,28 @@
 
   /* ======================= 数据 ======================= */
   const CATS = {
-    vegetables: { name: '蔬菜', en: 'Vegetables', color: '#2B6B47', tint: '#EAF4EC' },
-    jobs:       { name: '职业', en: 'Jobs',       color: '#2C5A99', tint: '#EAF0FA' },
-    art:        { name: '艺术', en: 'Art',        color: '#5D45A0', tint: '#F0ECFA' }
+    vegetables: { name: '蔬菜', en: 'Vegetables',   color: '#2B6B47', tint: '#EAF4EC' },
+    fruits:     { name: '水果', en: 'Fruits',       color: '#B2452E', tint: '#FBEDE8' },
+    food:       { name: '饮食', en: 'Food & Drink', color: '#96631A', tint: '#F9F1E2' },
+    animals:    { name: '动物', en: 'Animals',      color: '#7A5230', tint: '#F5EFE8' },
+    body:       { name: '身体', en: 'Body',         color: '#A63D63', tint: '#FBECF1' },
+    family:     { name: '家庭', en: 'Family',       color: '#9C4A3C', tint: '#F9EEEB' },
+    jobs:       { name: '职业', en: 'Jobs',         color: '#2C5A99', tint: '#EAF0FA' },
+    school:     { name: '学校', en: 'School',       color: '#1F6E70', tint: '#E6F3F3' },
+    sports:     { name: '运动', en: 'Sports',       color: '#B05A24', tint: '#FBF0E7' },
+    weather:    { name: '天气', en: 'Weather',      color: '#2E7BA6', tint: '#E9F4FA' },
+    colors:     { name: '颜色', en: 'Colors',       color: '#7A3F9D', tint: '#F4ECFA' },
+    numbers:    { name: '数字', en: 'Numbers',      color: '#2C7C8A', tint: '#E8F4F6' },
+    clothing:   { name: '服装', en: 'Clothing',     color: '#8A4F7D', tint: '#F5EDF4' },
+    home:       { name: '家居', en: 'Home',         color: '#6B6B2B', tint: '#F4F4E6' },
+    transport:  { name: '交通', en: 'Transport',    color: '#355C8C', tint: '#E9F0F7' },
+    places:     { name: '场所', en: 'Places',       color: '#3F6E8C', tint: '#EAF1F6' },
+    nature:     { name: '自然', en: 'Nature',       color: '#356B34', tint: '#ECF4EB' },
+    time:       { name: '时间', en: 'Time',         color: '#4A5C7A', tint: '#EDF1F6' },
+    feelings:   { name: '情绪', en: 'Feelings',     color: '#B04858', tint: '#FBECEE' },
+    art:        { name: '艺术', en: 'Art',          color: '#5D45A0', tint: '#F0ECFA' }
   };
-  const CAT_ORDER = ['vegetables', 'jobs', 'art'];
+  const CAT_ORDER = ['vegetables', 'fruits', 'food', 'animals', 'body', 'clothing', 'family', 'home', 'jobs', 'school', 'colors', 'numbers', 'time', 'weather', 'nature', 'transport', 'places', 'sports', 'feelings', 'art'];
 
   const WORDS = [
     /* ---------- 蔬菜 Vegetables ---------- */
@@ -585,10 +604,336 @@
     { id: 'a14', cat: 'art', word: 'photograph',   ipa: '/ˈfoʊtəɡræf/',          cn: '照片',        emoji: '📷', ex: 'This photograph was taken fifty years ago.',         exCn: '这张照片是五十年前拍的。' },
     { id: 'a15', cat: 'art', word: 'photographer', ipa: '/fəˈtɑːɡrəfər/',        cn: '摄影师',      emoji: '📸', ex: 'The photographer asked us to stand closer together.', exCn: '摄影师让我们站近一点。' },
     { id: 'a16', cat: 'art', word: 'design',       ipa: '/dɪˈzaɪn/',             cn: '设计',        emoji: '📐', ex: 'Good design makes things easier to use.',            exCn: '好的设计让东西更好用。' },
-    { id: 'a17', cat: 'art', word: 'color',        ipa: '/ˈkʌlər/',              cn: '色彩',        emoji: '🌈', ex: 'The artist uses bright color in every painting.',    exCn: '这位艺术家每幅画都用鲜艳的色彩。' },
+    { id: 'a17', cat: 'art', word: 'craft',        ipa: '/kræft/',               cn: '手工艺',      emoji: '✂️', ex: 'She teaches children to make paper crafts.',         exCn: '她教孩子们做纸手工。' },
     { id: 'a18', cat: 'art', word: 'music',        ipa: '/ˈmjuːzɪk/',            cn: '音乐',        emoji: '🎵', ex: 'Music helps me relax after work.',                   exCn: '音乐帮我下班后放松。' },
     { id: 'a19', cat: 'art', word: 'dance',        ipa: '/dæns/',                cn: '舞蹈',        emoji: '💃', ex: 'They learned a traditional dance for the festival.', exCn: '他们为节日学了一支传统舞蹈。' },
-    { id: 'a20', cat: 'art', word: 'theater',      ipa: '/ˈθiːətər/',            cn: '戏剧；剧场',  emoji: '🎭', ex: 'We watched a play at the theater last night.',       exCn: '昨晚我们在剧场看了一场戏。' }
+    { id: 'a20', cat: 'art', word: 'theater',      ipa: '/ˈθiːətər/',            cn: '戏剧；剧场',  emoji: '🎭', ex: 'We watched a play at the theater last night.',       exCn: '昨晚我们在剧场看了一场戏。' },
+
+    /* ---------- 水果 Fruits ---------- */
+    { id: 'fr1',  cat: 'fruits', word: 'apple',       ipa: '/ˈæpl/',                cn: '苹果',   emoji: '🍎', ex: 'An apple a day keeps the doctor away.',          exCn: '一天一苹果，医生远离我。' },
+    { id: 'fr2',  cat: 'fruits', word: 'green apple', ipa: '/ˌɡriːn ˈæpl/',         cn: '青苹果', emoji: '🍏', ex: 'This green apple is sour and crisp.',            exCn: '这个青苹果又酸又脆。' },
+    { id: 'fr3',  cat: 'fruits', word: 'banana',      ipa: '/bəˈnænə/',             cn: '香蕉',   emoji: '🍌', ex: 'She peeled a banana for breakfast.',             exCn: '她早餐剥了一根香蕉。' },
+    { id: 'fr4',  cat: 'fruits', word: 'orange',      ipa: '/ˈɔːrɪndʒ/',            cn: '橙子',   emoji: '🍊', ex: 'I drank a glass of fresh orange juice.',         exCn: '我喝了一杯鲜榨橙汁。' },
+    { id: 'fr5',  cat: 'fruits', word: 'grape',       ipa: '/ɡreɪp/',               cn: '葡萄',   emoji: '🍇', ex: 'These grapes are sweet and seedless.',           exCn: '这些葡萄又甜又没有籽。' },
+    { id: 'fr6',  cat: 'fruits', word: 'strawberry',  ipa: '/ˈstrɔːberi/',          cn: '草莓',   emoji: '🍓', ex: 'Strawberries are in season in spring.',          exCn: '草莓是春季的当季水果。' },
+    { id: 'fr7',  cat: 'fruits', word: 'watermelon',  ipa: '/ˈwɔːtərmelən/',        cn: '西瓜',   emoji: '🍉', ex: 'We ate cold watermelon after dinner.',           exCn: '晚饭后我们吃了冰西瓜。' },
+    { id: 'fr8',  cat: 'fruits', word: 'peach',       ipa: '/piːtʃ/',               cn: '桃子',   emoji: '🍑', ex: 'The peach is soft and juicy.',                   exCn: '这个桃子又软又多汁。' },
+    { id: 'fr9',  cat: 'fruits', word: 'pear',        ipa: '/per/',                 cn: '梨',     emoji: '🍐', ex: 'He cut the pear into four pieces.',              exCn: '他把梨切成了四块。' },
+    { id: 'fr10', cat: 'fruits', word: 'lemon',       ipa: '/ˈlemən/',              cn: '柠檬',   emoji: '🍋', ex: 'Add a slice of lemon to your tea.',              exCn: '往茶里加一片柠檬。' },
+    { id: 'fr11', cat: 'fruits', word: 'mango',       ipa: '/ˈmæŋɡoʊ/',             cn: '芒果',   emoji: '🥭', ex: 'Mangoes grow in warm countries.',                exCn: '芒果生长在温暖的国家。' },
+    { id: 'fr12', cat: 'fruits', word: 'pineapple',   ipa: '/ˈpaɪnæpl/',            cn: '菠萝',   emoji: '🍍', ex: 'We grilled pineapple for dessert.',              exCn: '我们烤了菠萝当甜点。' },
+    { id: 'fr13', cat: 'fruits', word: 'cherry',      ipa: '/ˈtʃeri/',              cn: '樱桃',   emoji: '🍒', ex: 'There is a cherry on top of the cake.',          exCn: '蛋糕顶上有一颗樱桃。' },
+    { id: 'fr14', cat: 'fruits', word: 'blueberry',   ipa: '/ˈbluːberi/',           cn: '蓝莓',   emoji: '🫐', ex: 'Blueberries are small but full of flavor.',      exCn: '蓝莓虽小，味道却很浓。' },
+    { id: 'fr15', cat: 'fruits', word: 'coconut',     ipa: '/ˈkoʊkənʌt/',           cn: '椰子',   emoji: '🥥', ex: 'He drank fresh coconut water on the beach.',     exCn: '他在海滩上喝了新鲜椰子水。' },
+    { id: 'fr16', cat: 'fruits', word: 'kiwi',        ipa: '/ˈkiːwiː/',             cn: '猕猴桃', emoji: '🥝', ex: 'Cut the kiwi in half and scoop it out.',         exCn: '把猕猴桃对半切开，用勺子挖着吃。' },
+    { id: 'fr17', cat: 'fruits', word: 'melon',       ipa: '/ˈmelən/',              cn: '甜瓜',   emoji: '🍈', ex: 'This melon smells really sweet.',                exCn: '这个甜瓜闻起来真甜。' },
+
+    /* ---------- 饮食 Food & Drink ---------- */
+    { id: 'fo1',  cat: 'food', word: 'bread',     ipa: '/bred/',                cn: '面包',       emoji: '🍞', ex: 'I had bread and milk for breakfast.',            exCn: '我早餐吃了面包喝了牛奶。' },
+    { id: 'fo2',  cat: 'food', word: 'rice',      ipa: '/raɪs/',                cn: '米饭',       emoji: '🍚', ex: 'We usually eat rice for lunch.',                 exCn: '我们午餐通常吃米饭。' },
+    { id: 'fo3',  cat: 'food', word: 'noodles',   ipa: '/ˈnuːdlz/',             cn: '面条',       emoji: '🍜', ex: 'She cooked beef noodles for dinner.',            exCn: '她晚餐煮了牛肉面。' },
+    { id: 'fo4',  cat: 'food', word: 'egg',       ipa: '/eɡ/',                  cn: '鸡蛋',       emoji: '🥚', ex: 'He boiled an egg for breakfast.',                exCn: '他早餐煮了个鸡蛋。' },
+    { id: 'fo5',  cat: 'food', word: 'cheese',    ipa: '/tʃiːz/',               cn: '奶酪',       emoji: '🧀', ex: 'Add some cheese to the pasta.',                   exCn: '往意面里加点奶酪。' },
+    { id: 'fo6',  cat: 'food', word: 'milk',      ipa: '/mɪlk/',                cn: '牛奶',       emoji: '🥛', ex: 'A glass of warm milk helps me sleep.',           exCn: '一杯热牛奶有助于我入睡。' },
+    { id: 'fo7',  cat: 'food', word: 'meat',      ipa: '/miːt/',                cn: '肉',         emoji: '🍖', ex: 'The meat needs to cook for an hour.',            exCn: '这块肉要煮一个小时。' },
+    { id: 'fo8',  cat: 'food', word: 'soup',      ipa: '/suːp/',                cn: '汤',         emoji: '🍲', ex: 'This chicken soup smells delicious.',            exCn: '这锅鸡汤闻起来很香。' },
+    { id: 'fo9',  cat: 'food', word: 'salad',     ipa: '/ˈsæləd/',              cn: '沙拉',       emoji: '🥗', ex: 'I made a salad with lettuce and tomatoes.',      exCn: '我用生菜和番茄做了一份沙拉。' },
+    { id: 'fo10', cat: 'food', word: 'sandwich',  ipa: '/ˈsænwɪtʃ/',            cn: '三明治',     emoji: '🥪', ex: 'She packed a sandwich for the trip.',            exCn: '她为旅行带了一个三明治。' },
+    { id: 'fo11', cat: 'food', word: 'pizza',     ipa: '/ˈpiːtsə/',             cn: '披萨',       emoji: '🍕', ex: 'Shall we order a pizza tonight?',                exCn: '今晚我们点个披萨吧？' },
+    { id: 'fo12', cat: 'food', word: 'hamburger', ipa: '/ˈhæmbɜːrɡər/',         cn: '汉堡包',     emoji: '🍔', ex: 'He ate a hamburger and fries.',                  exCn: '他吃了一个汉堡和薯条。' },
+    { id: 'fo13', cat: 'food', word: 'cake',      ipa: '/keɪk/',                cn: '蛋糕',       emoji: '🍰', ex: 'Mom baked a cake for my birthday.',              exCn: '妈妈为我的生日烤了一个蛋糕。' },
+    { id: 'fo14', cat: 'food', word: 'cookie',    ipa: '/ˈkʊki/',               cn: '曲奇饼干',   emoji: '🍪', ex: 'These cookies are fresh from the oven.',         exCn: '这些曲奇刚出炉。' },
+    { id: 'fo15', cat: 'food', word: 'chocolate', ipa: '/ˈtʃɑːklət/',           cn: '巧克力',     emoji: '🍫', ex: 'She gave me a box of chocolate.',                exCn: '她送了我一盒巧克力。' },
+    { id: 'fo16', cat: 'food', word: 'ice cream', ipa: '/ˈaɪs kriːm/',          cn: '冰淇淋',     emoji: '🍦', ex: 'Kids love ice cream in summer.',                 exCn: '夏天孩子们爱吃冰淇淋。' },
+    { id: 'fo17', cat: 'food', word: 'candy',     ipa: '/ˈkændi/',              cn: '糖果',       emoji: '🍬', ex: 'Too much candy is bad for your teeth.',          exCn: '吃太多糖对牙齿不好。' },
+    { id: 'fo18', cat: 'food', word: 'coffee',    ipa: '/ˈkɔːfi/',              cn: '咖啡',       emoji: '☕', ex: 'He drinks a cup of coffee every morning.',       exCn: '他每天早上喝一杯咖啡。' },
+    { id: 'fo19', cat: 'food', word: 'tea',       ipa: '/tiː/',                 cn: '茶',         emoji: '🍵', ex: 'Would you like green tea or black tea?',         exCn: '你想喝绿茶还是红茶？' },
+    { id: 'fo20', cat: 'food', word: 'juice',     ipa: '/dʒuːs/',               cn: '果汁',       emoji: '🧃', ex: 'She poured some orange juice into a glass.',     exCn: '她往杯子里倒了些橙汁。' },
+    { id: 'fo21', cat: 'food', word: 'water',     ipa: '/ˈwɔːtər/',             cn: '水',         emoji: '💧', ex: 'Drink more water when the weather is hot.',      exCn: '天热时多喝水。' },
+    { id: 'fo22', cat: 'food', word: 'pancake',   ipa: '/ˈpænkeɪk/',            cn: '薄煎饼；松饼', emoji: '🥞', ex: 'We made pancakes for Sunday breakfast.',       exCn: '我们周日的早餐做了松饼。' },
+
+    /* ---------- 动物 Animals ---------- */
+    { id: 'an1',  cat: 'animals', word: 'cat',      ipa: '/kæt/',             cn: '猫',     emoji: '🐱', ex: 'The cat is sleeping on the sofa.',            exCn: '猫正在沙发上睡觉。' },
+    { id: 'an2',  cat: 'animals', word: 'dog',      ipa: '/dɔːɡ/',            cn: '狗',     emoji: '🐶', ex: 'My dog loves to run in the park.',            exCn: '我的狗喜欢在公园里跑。' },
+    { id: 'an3',  cat: 'animals', word: 'bird',     ipa: '/bɜːrd/',           cn: '鸟',     emoji: '🐦', ex: 'A bird is singing outside the window.',       exCn: '一只鸟在窗外唱歌。' },
+    { id: 'an4',  cat: 'animals', word: 'fish',     ipa: '/fɪʃ/',             cn: '鱼',     emoji: '🐟', ex: 'There are three goldfish in the tank.',       exCn: '鱼缸里有三条金鱼。' },
+    { id: 'an5',  cat: 'animals', word: 'horse',    ipa: '/hɔːrs/',           cn: '马',     emoji: '🐴', ex: 'She learned to ride a horse last year.',      exCn: '她去年学会了骑马。' },
+    { id: 'an6',  cat: 'animals', word: 'cow',      ipa: '/kaʊ/',             cn: '奶牛',   emoji: '🐮', ex: 'The farmer milks the cow every morning.',     exCn: '农民每天早上给奶牛挤奶。' },
+    { id: 'an7',  cat: 'animals', word: 'sheep',    ipa: '/ʃiːp/',            cn: '绵羊',   emoji: '🐑', ex: 'A flock of sheep is grazing on the hill.',    exCn: '一群绵羊在山坡上吃草。' },
+    { id: 'an8',  cat: 'animals', word: 'pig',      ipa: '/pɪɡ/',             cn: '猪',     emoji: '🐷', ex: 'The pig is rolling in the mud.',              exCn: '猪在泥里打滚。' },
+    { id: 'an9',  cat: 'animals', word: 'rabbit',   ipa: '/ˈræbɪt/',          cn: '兔子',   emoji: '🐰', ex: 'The rabbit has long ears and a short tail.',  exCn: '兔子有长耳朵和短尾巴。' },
+    { id: 'an10', cat: 'animals', word: 'duck',     ipa: '/dʌk/',             cn: '鸭子',   emoji: '🦆', ex: 'Ducks are swimming in the pond.',             exCn: '鸭子在池塘里游泳。' },
+    { id: 'an11', cat: 'animals', word: 'mouse',    ipa: '/maʊs/',            cn: '老鼠',   emoji: '🐭', ex: 'The mouse ran into a small hole.',            exCn: '老鼠钻进了一个小洞。' },
+    { id: 'an12', cat: 'animals', word: 'tiger',    ipa: '/ˈtaɪɡər/',         cn: '老虎',   emoji: '🐯', ex: 'The tiger is the king of the jungle.',        exCn: '老虎是丛林之王。' },
+    { id: 'an13', cat: 'animals', word: 'lion',     ipa: '/ˈlaɪən/',          cn: '狮子',   emoji: '🦁', ex: 'The lion rested under a tree.',               exCn: '狮子在树下休息。' },
+    { id: 'an14', cat: 'animals', word: 'elephant', ipa: '/ˈelɪfənt/',        cn: '大象',   emoji: '🐘', ex: 'An elephant can drink a lot of water.',       exCn: '大象能喝很多水。' },
+    { id: 'an15', cat: 'animals', word: 'monkey',   ipa: '/ˈmʌŋki/',          cn: '猴子',   emoji: '🐒', ex: 'The monkey climbed up the tree quickly.',     exCn: '猴子很快爬上了树。' },
+    { id: 'an16', cat: 'animals', word: 'panda',    ipa: '/ˈpændə/',          cn: '熊猫',   emoji: '🐼', ex: 'Pandas eat bamboo almost all day.',           exCn: '熊猫几乎整天都在吃竹子。' },
+    { id: 'an17', cat: 'animals', word: 'bear',     ipa: '/ber/',             cn: '熊',     emoji: '🐻', ex: 'The bear caught a fish in the river.',        exCn: '熊在河里抓了一条鱼。' },
+    { id: 'an18', cat: 'animals', word: 'fox',      ipa: '/fɑːks/',           cn: '狐狸',   emoji: '🦊', ex: 'The fox hid behind the tall grass.',          exCn: '狐狸躲在高高的草丛后面。' },
+    { id: 'an19', cat: 'animals', word: 'snake',    ipa: '/sneɪk/',           cn: '蛇',     emoji: '🐍', ex: 'The snake moves without any legs.',           exCn: '蛇没有腿也能移动。' },
+    { id: 'an20', cat: 'animals', word: 'frog',     ipa: '/frɔːɡ/',           cn: '青蛙',   emoji: '🐸', ex: 'A frog jumped into the water.',               exCn: '一只青蛙跳进了水里。' },
+    { id: 'an21', cat: 'animals', word: 'dolphin',  ipa: '/ˈdɑːlfɪn/',        cn: '海豚',   emoji: '🐬', ex: 'The dolphin jumped out of the water.',        exCn: '海豚跃出了水面。' },
+    { id: 'an22', cat: 'animals', word: 'penguin',  ipa: '/ˈpeŋɡwɪn/',        cn: '企鹅',   emoji: '🐧', ex: 'Penguins live in very cold places.',          exCn: '企鹅生活在非常寒冷的地方。' },
+    { id: 'an23', cat: 'animals', word: 'giraffe',  ipa: '/dʒəˈræf/',         cn: '长颈鹿', emoji: '🦒', ex: 'The giraffe has a very long neck.',           exCn: '长颈鹿的脖子很长。' },
+    { id: 'an24', cat: 'animals', word: 'owl',      ipa: '/aʊl/',             cn: '猫头鹰', emoji: '🦉', ex: 'The owl is awake at night.',                  exCn: '猫头鹰在夜里很清醒。' },
+
+    /* ---------- 身体 Body ---------- */
+    { id: 'bo1',  cat: 'body', word: 'body',   ipa: '/ˈbɑːdi/',    cn: '身体', emoji: '🧍', ex: 'Exercise keeps the body strong.',                 exCn: '锻炼让身体强壮。' },
+    { id: 'bo2',  cat: 'body', word: 'head',   ipa: '/hed/',       cn: '头',   emoji: '👤', ex: 'He put on a hat to keep his head warm.',          exCn: '他戴上帽子让头暖和些。' },
+    { id: 'bo3',  cat: 'body', word: 'face',   ipa: '/feɪs/',      cn: '脸',   emoji: '😊', ex: 'She washed her face with cold water.',            exCn: '她用冷水洗了脸。' },
+    { id: 'bo4',  cat: 'body', word: 'eye',    ipa: '/aɪ/',        cn: '眼睛', emoji: '👁️', ex: 'Close your eyes and count to ten.',               exCn: '闭上眼睛数到十。' },
+    { id: 'bo5',  cat: 'body', word: 'ear',    ipa: '/ɪr/',        cn: '耳朵', emoji: '👂', ex: 'He whispered in her ear.',                        exCn: '他在她耳边低语。' },
+    { id: 'bo6',  cat: 'body', word: 'nose',   ipa: '/noʊz/',      cn: '鼻子', emoji: '👃', ex: 'The dog has a very good nose.',                   exCn: '狗的鼻子非常灵。' },
+    { id: 'bo7',  cat: 'body', word: 'mouth',  ipa: '/maʊθ/',      cn: '嘴',   emoji: '👄', ex: 'Do not talk with your mouth full.',               exCn: '嘴里塞满东西时别说话。' },
+    { id: 'bo8',  cat: 'body', word: 'tooth',  ipa: '/tuːθ/',      cn: '牙齿', emoji: '🦷', ex: 'Brush your teeth before bed.',                    exCn: '睡前刷牙。' },
+    { id: 'bo9',  cat: 'body', word: 'tongue', ipa: '/tʌŋ/',       cn: '舌头', emoji: '👅', ex: 'The hot soup burned my tongue.',                  exCn: '热汤烫到了我的舌头。' },
+    { id: 'bo10', cat: 'body', word: 'brain',  ipa: '/breɪn/',     cn: '大脑', emoji: '🧠', ex: 'Reading is good exercise for the brain.',         exCn: '阅读是对大脑很好的锻炼。' },
+    { id: 'bo11', cat: 'body', word: 'heart',  ipa: '/hɑːrt/',     cn: '心脏', emoji: '❤️', ex: 'Running makes your heart beat faster.',           exCn: '跑步让心跳加快。' },
+    { id: 'bo12', cat: 'body', word: 'hand',   ipa: '/hænd/',      cn: '手',   emoji: '✋', ex: 'Raise your hand if you know the answer.',         exCn: '知道答案就举手。' },
+    { id: 'bo13', cat: 'body', word: 'arm',    ipa: '/ɑːrm/',      cn: '手臂', emoji: '💪', ex: 'He hurt his arm while playing basketball.',       exCn: '他打篮球时伤了手臂。' },
+    { id: 'bo14', cat: 'body', word: 'finger', ipa: '/ˈfɪŋɡər/',   cn: '手指', emoji: '👆', ex: 'She pointed at the map with her finger.',         exCn: '她用手指指着地图。' },
+    { id: 'bo15', cat: 'body', word: 'leg',    ipa: '/leɡ/',       cn: '腿',   emoji: '🦵', ex: 'His legs hurt after the long walk.',              exCn: '走了很久之后他的腿疼。' },
+    { id: 'bo16', cat: 'body', word: 'foot',   ipa: '/fʊt/',       cn: '脚',   emoji: '🦶', ex: 'He hurt his foot on the stairs.',                 exCn: '他在楼梯上伤了脚。' },
+    { id: 'bo17', cat: 'body', word: 'blood',  ipa: '/blʌd/',      cn: '血液', emoji: '🩸', ex: 'Blood carries oxygen to every part of the body.', exCn: '血液把氧气输送到全身。' },
+    { id: 'bo18', cat: 'body', word: 'bone',   ipa: '/boʊn/',      cn: '骨头', emoji: '🦴', ex: 'The dog buried a bone in the garden.',            exCn: '狗把骨头埋在花园里。' },
+
+    /* ---------- 家庭 Family ---------- */
+    { id: 'fa1',  cat: 'family', word: 'family',      ipa: '/ˈfæməli/',      cn: '家庭',             emoji: '👨‍👩‍👧', ex: 'My family has dinner together every night.', exCn: '我们全家每晚一起吃晚饭。' },
+    { id: 'fa2',  cat: 'family', word: 'father',      ipa: '/ˈfɑːðər/',      cn: '父亲',             emoji: '👨', ex: 'My father taught me how to swim.',           exCn: '我父亲教我游泳。' },
+    { id: 'fa3',  cat: 'family', word: 'mother',      ipa: '/ˈmʌðər/',       cn: '母亲',             emoji: '👩', ex: 'Her mother is a kind woman.',                exCn: '她母亲是个善良的人。' },
+    { id: 'fa4',  cat: 'family', word: 'son',         ipa: '/sʌn/',          cn: '儿子',             emoji: '👦', ex: 'Their son is only five years old.',          exCn: '他们的儿子才五岁。' },
+    { id: 'fa5',  cat: 'family', word: 'daughter',    ipa: '/ˈdɔːtər/',      cn: '女儿',             emoji: '👧', ex: 'Their daughter plays the piano well.',       exCn: '他们的女儿钢琴弹得很好。' },
+    { id: 'fa6',  cat: 'family', word: 'brother',     ipa: '/ˈbrʌðər/',      cn: '兄弟',             emoji: '👬', ex: 'My brother is two years older than me.',     exCn: '我哥哥比我大两岁。' },
+    { id: 'fa7',  cat: 'family', word: 'sister',      ipa: '/ˈsɪstər/',      cn: '姐妹',             emoji: '👭', ex: 'My sister lives in another city.',           exCn: '我姐姐住在另一个城市。' },
+    { id: 'fa8',  cat: 'family', word: 'grandfather', ipa: '/ˈɡrænfɑːðər/',  cn: '祖父；外祖父',     emoji: '👴', ex: 'My grandfather tells great stories.',        exCn: '我爷爷很会讲故事。' },
+    { id: 'fa9',  cat: 'family', word: 'grandmother', ipa: '/ˈɡrænmʌðər/',   cn: '祖母；外祖母',     emoji: '👵', ex: 'My grandmother makes the best dumplings.',   exCn: '我奶奶包的饺子最好吃。' },
+    { id: 'fa10', cat: 'family', word: 'baby',        ipa: '/ˈbeɪbi/',       cn: '婴儿',             emoji: '👶', ex: 'The baby is sleeping quietly.',              exCn: '宝宝正在安静地睡觉。' },
+    { id: 'fa11', cat: 'family', word: 'husband',     ipa: '/ˈhʌzbənd/',     cn: '丈夫',             emoji: '🤵‍♂️', ex: 'Her husband cooks dinner on Fridays.',       exCn: '她丈夫周五做晚饭。' },
+    { id: 'fa12', cat: 'family', word: 'wife',        ipa: '/waɪf/',         cn: '妻子',             emoji: '👰', ex: 'His wife works at a bank.',                  exCn: '他的妻子在银行工作。' },
+    { id: 'fa13', cat: 'family', word: 'friend',      ipa: '/frend/',        cn: '朋友',             emoji: '👫', ex: 'A good friend listens when you talk.',       exCn: '好朋友会在你说话时认真倾听。' },
+    { id: 'fa14', cat: 'family', word: 'child',       ipa: '/tʃaɪld/',       cn: '孩子',             emoji: '🧒', ex: 'Every child loves this cartoon.',            exCn: '每个孩子都喜欢这部动画片。' },
+    { id: 'fa15', cat: 'family', word: 'uncle',       ipa: '/ˈʌŋkl/',        cn: '叔叔；舅舅',       emoji: '🧔', ex: 'My uncle lives on a farm.',                  exCn: '我叔叔住在农场里。' },
+
+    /* ---------- 学校 School ---------- */
+    { id: 'sc1',  cat: 'school', word: 'school',     ipa: '/skuːl/',           cn: '学校',     emoji: '🏫', ex: 'Our school is near the park.',                  exCn: '我们学校在公园附近。' },
+    { id: 'sc2',  cat: 'school', word: 'student',    ipa: '/ˈstuːdnt/',        cn: '学生',     emoji: '👩‍🎓', ex: 'Every student has a library card.',           exCn: '每个学生都有一张借书证。' },
+    { id: 'sc3',  cat: 'school', word: 'schoolbag',  ipa: '/ˈskuːlbæɡ/',       cn: '书包',     emoji: '🎒', ex: 'Her schoolbag is full of books.',               exCn: '她的书包里装满了书。' },
+    { id: 'sc4',  cat: 'school', word: 'book',       ipa: '/bʊk/',             cn: '书',       emoji: '📚', ex: 'This book is easy to read.',                    exCn: '这本书很容易读。' },
+    { id: 'sc5',  cat: 'school', word: 'notebook',   ipa: '/ˈnoʊtbʊk/',        cn: '笔记本',   emoji: '📓', ex: 'Write the new words in your notebook.',         exCn: '把新单词写在笔记本上。' },
+    { id: 'sc6',  cat: 'school', word: 'dictionary', ipa: '/ˈdɪkʃəneri/',      cn: '词典',     emoji: '📕', ex: 'Look up the word in a dictionary.',             exCn: '在词典里查一下这个单词。' },
+    { id: 'sc7',  cat: 'school', word: 'pen',        ipa: '/pen/',             cn: '钢笔；笔', emoji: '🖊️', ex: 'May I borrow your pen?',                        exCn: '可以借你的笔用一下吗？' },
+    { id: 'sc8',  cat: 'school', word: 'pencil',     ipa: '/ˈpensl/',          cn: '铅笔',     emoji: '✏️', ex: 'He drew a line with a pencil.',                 exCn: '他用铅笔画了一条线。' },
+    { id: 'sc9',  cat: 'school', word: 'ruler',      ipa: '/ˈruːlər/',         cn: '尺子',     emoji: '📏', ex: 'Use a ruler to draw a straight line.',          exCn: '用尺子画一条直线。' },
+    { id: 'sc10', cat: 'school', word: 'paper',      ipa: '/ˈpeɪpər/',         cn: '纸',       emoji: '📄', ex: 'Please write your name on the paper.',          exCn: '请在纸上写下你的名字。' },
+    { id: 'sc11', cat: 'school', word: 'test',       ipa: '/test/',            cn: '测验；考试', emoji: '📝', ex: 'We have an English test on Friday.',          exCn: '我们周五有英语测验。' },
+    { id: 'sc12', cat: 'school', word: 'math',       ipa: '/mæθ/',             cn: '数学',     emoji: '➗', ex: 'Math is my favorite subject.',                  exCn: '数学是我最喜欢的科目。' },
+    { id: 'sc13', cat: 'school', word: 'library',    ipa: '/ˈlaɪbreri/',       cn: '图书馆',   emoji: '📖', ex: 'I borrow two books from the library every week.', exCn: '我每周从图书馆借两本书。' },
+    { id: 'sc14', cat: 'school', word: 'college',    ipa: '/ˈkɑːlɪdʒ/',        cn: '大学；学院', emoji: '🎓', ex: 'She is studying art at college.',             exCn: '她在大学学艺术。' },
+
+    /* ---------- 运动 Sports ---------- */
+    { id: 'sp1',  cat: 'sports', word: 'sport',      ipa: '/spɔːrt/',           cn: '运动',     emoji: '🏟️', ex: 'Swimming is my favorite sport.',                exCn: '游泳是我最喜欢的运动。' },
+    { id: 'sp2',  cat: 'sports', word: 'run',        ipa: '/rʌn/',              cn: '跑步',     emoji: '🏃', ex: 'I run for thirty minutes every morning.',       exCn: '我每天早上跑步三十分钟。' },
+    { id: 'sp3',  cat: 'sports', word: 'swim',       ipa: '/swɪm/',             cn: '游泳',     emoji: '🏊', ex: 'Can you swim across the pool?',                 exCn: '你能游过这个泳池吗？' },
+    { id: 'sp4',  cat: 'sports', word: 'basketball', ipa: '/ˈbæskɪtbɔːl/',      cn: '篮球',     emoji: '🏀', ex: 'The boys are playing basketball after school.', exCn: '男孩们放学后在打篮球。' },
+    { id: 'sp5',  cat: 'sports', word: 'football',   ipa: '/ˈfʊtbɔːl/',         cn: '足球',     emoji: '⚽', ex: 'Brazil is famous for football.',                exCn: '巴西以足球闻名。' },
+    { id: 'sp6',  cat: 'sports', word: 'tennis',     ipa: '/ˈtenɪs/',           cn: '网球',     emoji: '🎾', ex: 'We play tennis on Sunday mornings.',            exCn: '我们周日上午打网球。' },
+    { id: 'sp7',  cat: 'sports', word: 'badminton',  ipa: '/ˈbædmɪntən/',       cn: '羽毛球',   emoji: '🏸', ex: 'She won the badminton match easily.',           exCn: '她轻松赢得了羽毛球比赛。' },
+    { id: 'sp8',  cat: 'sports', word: 'volleyball', ipa: '/ˈvɑːlibɔːl/',       cn: '排球',     emoji: '🏐', ex: 'Our class won the volleyball game.',            exCn: '我们班赢了排球比赛。' },
+    { id: 'sp9',  cat: 'sports', word: 'baseball',   ipa: '/ˈbeɪsbɔːl/',        cn: '棒球',     emoji: '⚾', ex: 'Baseball is very popular in Japan.',            exCn: '棒球在日本很受欢迎。' },
+    { id: 'sp10', cat: 'sports', word: 'ping-pong',  ipa: '/ˈpɪŋ pɔːŋ/',        cn: '乒乓球',   emoji: '🏓', ex: 'We played ping-pong in the gym.',               exCn: '我们在体育馆打了乒乓球。' },
+    { id: 'sp11', cat: 'sports', word: 'golf',       ipa: '/ɡɑːlf/',            cn: '高尔夫球', emoji: '⛳', ex: 'My boss plays golf on weekends.',               exCn: '我老板周末打高尔夫。' },
+    { id: 'sp12', cat: 'sports', word: 'ski',        ipa: '/skiː/',             cn: '滑雪',     emoji: '⛷️', ex: 'They go to the mountains to ski in winter.',    exCn: '他们冬天去山里滑雪。' },
+    { id: 'sp13', cat: 'sports', word: 'skate',      ipa: '/skeɪt/',            cn: '滑冰',     emoji: '⛸️', ex: 'The children skate on the frozen lake.',        exCn: '孩子们在结冰的湖面上滑冰。' },
+    { id: 'sp14', cat: 'sports', word: 'boxing',     ipa: '/ˈbɑːksɪŋ/',         cn: '拳击',     emoji: '🥊', ex: 'He watches boxing matches on TV.',              exCn: '他在电视上看拳击比赛。' },
+    { id: 'sp15', cat: 'sports', word: 'yoga',       ipa: '/ˈjoʊɡə/',           cn: '瑜伽',     emoji: '🧘', ex: 'Yoga helps her relax and stretch.',             exCn: '瑜伽帮她放松和拉伸。' },
+    { id: 'sp16', cat: 'sports', word: 'climb',      ipa: '/klaɪm/',            cn: '攀岩；爬', emoji: '🧗', ex: 'They climbed the mountain in six hours.',       exCn: '他们用六小时爬上了山。' },
+    { id: 'sp17', cat: 'sports', word: 'cycle',      ipa: '/ˈsaɪkl/',           cn: '骑自行车', emoji: '🚴', ex: 'He cycles to work when the weather is fine.',   exCn: '天气好时他骑车上班。' },
+    { id: 'sp18', cat: 'sports', word: 'champion',   ipa: '/ˈtʃæmpiən/',        cn: '冠军',     emoji: '🏆', ex: 'She became the world champion at twenty.',      exCn: '她二十岁成为世界冠军。' },
+    { id: 'sp19', cat: 'sports', word: 'race',       ipa: '/reɪs/',             cn: '赛跑；比赛', emoji: '🏁', ex: 'He won the 100-meter race.',                  exCn: '他赢得了百米赛跑。' },
+    { id: 'sp20', cat: 'sports', word: 'medal',      ipa: '/ˈmedl/',            cn: '奖牌',     emoji: '🥇', ex: 'The team won a gold medal.',                    exCn: '这支队伍赢得了一枚金牌。' },
+
+    /* ---------- 天气 Weather ---------- */
+    { id: 'we1',  cat: 'weather', word: 'weather',     ipa: '/ˈweðər/',        cn: '天气',   emoji: '🌦️', ex: 'How is the weather today?',                  exCn: '今天天气怎么样？' },
+    { id: 'we2',  cat: 'weather', word: 'sun',         ipa: '/sʌn/',           cn: '太阳',   emoji: '☀️', ex: 'The sun rises in the east.',                  exCn: '太阳从东方升起。' },
+    { id: 'we3',  cat: 'weather', word: 'cloud',       ipa: '/klaʊd/',         cn: '云',     emoji: '☁️', ex: 'Dark clouds mean rain is coming.',             exCn: '乌云意味着要下雨了。' },
+    { id: 'we4',  cat: 'weather', word: 'rain',        ipa: '/reɪn/',          cn: '雨',     emoji: '🌧️', ex: 'Take an umbrella, it may rain later.',        exCn: '带把伞，待会儿可能下雨。' },
+    { id: 'we5',  cat: 'weather', word: 'snow',        ipa: '/snoʊ/',          cn: '雪',     emoji: '❄️', ex: 'The kids played in the snow all afternoon.',  exCn: '孩子们在雪里玩了一下午。' },
+    { id: 'we6',  cat: 'weather', word: 'wind',        ipa: '/wɪnd/',          cn: '风',     emoji: '🌬️', ex: 'A cold wind blew through the street.',        exCn: '一阵冷风吹过街道。' },
+    { id: 'we7',  cat: 'weather', word: 'storm',       ipa: '/stɔːrm/',        cn: '暴风雨', emoji: '⛈️', ex: 'The storm knocked down a tree.',              exCn: '暴风雨刮倒了一棵树。' },
+    { id: 'we8',  cat: 'weather', word: 'lightning',   ipa: '/ˈlaɪtnɪŋ/',      cn: '闪电',   emoji: '⚡', ex: 'Lightning lit up the whole sky.',             exCn: '闪电照亮了整个天空。' },
+    { id: 'we9',  cat: 'weather', word: 'rainbow',     ipa: '/ˈreɪnboʊ/',      cn: '彩虹',   emoji: '🌈', ex: 'A rainbow appeared after the rain.',          exCn: '雨后出现了一道彩虹。' },
+    { id: 'we10', cat: 'weather', word: 'fog',         ipa: '/fɑːɡ/',          cn: '雾',     emoji: '🌫️', ex: 'Thick fog covered the road.',                 exCn: '浓雾笼罩着道路。' },
+    { id: 'we11', cat: 'weather', word: 'ice',         ipa: '/aɪs/',           cn: '冰',     emoji: '🧊', ex: 'The lake is covered with ice.',               exCn: '湖面结满了冰。' },
+    { id: 'we12', cat: 'weather', word: 'hot',         ipa: '/hɑːt/',          cn: '热的',   emoji: '🥵', ex: 'It is too hot to go outside at noon.',        exCn: '中午太热了，不适合出门。' },
+    { id: 'we13', cat: 'weather', word: 'cold',        ipa: '/koʊld/',         cn: '冷的',   emoji: '🥶', ex: 'It is cold outside, wear a coat.',            exCn: '外面很冷，穿件外套。' },
+    { id: 'we14', cat: 'weather', word: 'temperature', ipa: '/ˈtemprətʃər/',   cn: '温度',   emoji: '🌡️', ex: 'The temperature drops at night.',            exCn: '夜里温度会下降。' },
+    { id: 'we15', cat: 'weather', word: 'umbrella',    ipa: '/ʌmˈbrelə/',      cn: '雨伞',   emoji: '☂️', ex: 'She opened her umbrella in the rain.',        exCn: '她在雨中撑开了伞。' },
+    { id: 'we16', cat: 'weather', word: 'wet',         ipa: '/wet/',           cn: '湿的',   emoji: '💦', ex: 'My shoes got wet in the rain.',               exCn: '我的鞋被雨淋湿了。' },
+
+    /* ---------- 颜色 Colors ---------- */
+    { id: 'co1',  cat: 'colors', word: 'color',  ipa: '/ˈkʌlər/',     cn: '颜色', emoji: '🌈', ex: 'What color is your new car?',             exCn: '你的新车是什么颜色？' },
+    { id: 'co2',  cat: 'colors', word: 'red',    ipa: '/red/',        cn: '红色', emoji: '🔴', ex: 'She wore a red dress to the party.',      exCn: '她穿了一条红裙子去参加聚会。' },
+    { id: 'co3',  cat: 'colors', word: 'blue',   ipa: '/bluː/',       cn: '蓝色', emoji: '🔵', ex: 'The sky is clear and blue today.',        exCn: '今天天空晴朗湛蓝。' },
+    { id: 'co4',  cat: 'colors', word: 'green',  ipa: '/ɡriːn/',      cn: '绿色', emoji: '🟢', ex: 'The traffic light turned green.',         exCn: '交通灯变绿了。' },
+    { id: 'co5',  cat: 'colors', word: 'yellow', ipa: '/ˈjeloʊ/',     cn: '黄色', emoji: '🟡', ex: 'He bought a bunch of yellow bananas.',    exCn: '他买了一串黄香蕉。' },
+    { id: 'co6',  cat: 'colors', word: 'orange', ipa: '/ˈɔːrɪndʒ/',   cn: '橙色', emoji: '🟠', ex: 'The sunset painted the sky orange.',      exCn: '夕阳把天空染成了橙色。' },
+    { id: 'co7',  cat: 'colors', word: 'purple', ipa: '/ˈpɜːrpl/',    cn: '紫色', emoji: '🟣', ex: 'Purple is her favorite color.',           exCn: '紫色是她最喜欢的颜色。' },
+    { id: 'co8',  cat: 'colors', word: 'pink',   ipa: '/pɪŋk/',       cn: '粉色', emoji: '💗', ex: 'She painted her room pink.',              exCn: '她把房间刷成了粉色。' },
+    { id: 'co9',  cat: 'colors', word: 'black',  ipa: '/blæk/',       cn: '黑色', emoji: '⚫', ex: 'He always wears black shoes.',            exCn: '他总是穿黑鞋。' },
+    { id: 'co10', cat: 'colors', word: 'white',  ipa: '/waɪt/',       cn: '白色', emoji: '⚪', ex: 'Snow makes the whole town white.',        exCn: '雪让整个小镇变白了。' },
+    { id: 'co11', cat: 'colors', word: 'brown',  ipa: '/braʊn/',      cn: '棕色', emoji: '🟤', ex: 'The dog has brown eyes.',                 exCn: '那只狗有棕色的眼睛。' },
+    { id: 'co12', cat: 'colors', word: 'gold',   ipa: '/ɡoʊld/',      cn: '金色；黄金', emoji: '🏅', ex: 'The ring is made of pure gold.',     exCn: '这枚戒指是纯金做的。' },
+
+    /* ---------- 数字 Numbers ---------- */
+    { id: 'nu1',  cat: 'numbers', word: 'number',  ipa: '/ˈnʌmbər/',    cn: '数字', emoji: '🔢', ex: 'Write the number in the box.',            exCn: '把数字写在方框里。' },
+    { id: 'nu2',  cat: 'numbers', word: 'zero',    ipa: '/ˈzɪroʊ/',     cn: '零',   emoji: '0️⃣', ex: 'The temperature fell below zero.',        exCn: '温度降到了零度以下。' },
+    { id: 'nu3',  cat: 'numbers', word: 'one',     ipa: '/wʌn/',        cn: '一',   emoji: '1️⃣', ex: 'I have only one brother.',                exCn: '我只有一个兄弟。' },
+    { id: 'nu4',  cat: 'numbers', word: 'two',     ipa: '/tuː/',        cn: '二',   emoji: '2️⃣', ex: 'The movie lasts two hours.',              exCn: '这部电影长达两小时。' },
+    { id: 'nu5',  cat: 'numbers', word: 'three',   ipa: '/θriː/',       cn: '三',   emoji: '3️⃣', ex: 'There are three cats in the yard.',       exCn: '院子里有三只猫。' },
+    { id: 'nu6',  cat: 'numbers', word: 'four',    ipa: '/fɔːr/',       cn: '四',   emoji: '4️⃣', ex: 'The table has four legs.',                exCn: '这张桌子有四条腿。' },
+    { id: 'nu7',  cat: 'numbers', word: 'five',    ipa: '/faɪv/',       cn: '五',   emoji: '5️⃣', ex: 'The shop closes at five.',                exCn: '商店五点关门。' },
+    { id: 'nu8',  cat: 'numbers', word: 'six',     ipa: '/sɪks/',       cn: '六',   emoji: '6️⃣', ex: 'She gets up at six every day.',           exCn: '她每天六点起床。' },
+    { id: 'nu9',  cat: 'numbers', word: 'seven',   ipa: '/ˈsevn/',      cn: '七',   emoji: '7️⃣', ex: 'There are seven days in a week.',         exCn: '一周有七天。' },
+    { id: 'nu10', cat: 'numbers', word: 'eight',   ipa: '/eɪt/',        cn: '八',   emoji: '8️⃣', ex: 'The meeting starts at eight.',            exCn: '会议八点开始。' },
+    { id: 'nu11', cat: 'numbers', word: 'nine',    ipa: '/naɪn/',       cn: '九',   emoji: '9️⃣', ex: 'The little boy can count to nine.',       exCn: '这个小男孩能数到九。' },
+    { id: 'nu12', cat: 'numbers', word: 'ten',     ipa: '/ten/',        cn: '十',   emoji: '🔟', ex: 'Count from one to ten in English.',       exCn: '用英语从一数到十。' },
+    { id: 'nu13', cat: 'numbers', word: 'hundred', ipa: '/ˈhʌndrəd/',   cn: '一百', emoji: '💯', ex: 'This shirt costs one hundred yuan.',      exCn: '这件衬衫一百元。' },
+
+    /* ---------- 服装 Clothing ---------- */
+    { id: 'cl1',  cat: 'clothing', word: 'clothes', ipa: '/kloʊðz/',       cn: '衣服',     emoji: '👚', ex: 'She packed some warm clothes for the trip.',     exCn: '她为旅行带了些保暖的衣服。' },
+    { id: 'cl2',  cat: 'clothing', word: 'T-shirt', ipa: '/ˈtiː ʃɜːrt/',   cn: 'T恤',      emoji: '👕', ex: 'He wore a white T-shirt and jeans.',             exCn: '他穿了一件白T恤和牛仔裤。' },
+    { id: 'cl3',  cat: 'clothing', word: 'shirt',   ipa: '/ʃɜːrt/',         cn: '衬衫',     emoji: '👔', ex: 'He wears a shirt and tie to work.',              exCn: '他穿衬衫打领带去上班。' },
+    { id: 'cl4',  cat: 'clothing', word: 'coat',    ipa: '/koʊt/',          cn: '外套；大衣', emoji: '🧥', ex: 'Put on your coat before you go out.',           exCn: '出门前穿上外套。' },
+    { id: 'cl5',  cat: 'clothing', word: 'dress',   ipa: '/dres/',          cn: '连衣裙',   emoji: '👗', ex: 'She bought a beautiful dress for the wedding.',  exCn: '她为婚礼买了一条漂亮的连衣裙。' },
+    { id: 'cl6',  cat: 'clothing', word: 'pants',   ipa: '/pænts/',         cn: '裤子',     emoji: '👖', ex: 'These pants are too long for me.',               exCn: '这条裤子我穿太长了。' },
+    { id: 'cl7',  cat: 'clothing', word: 'shoes',   ipa: '/ʃuːz/',          cn: '鞋子',     emoji: '👟', ex: 'My new shoes are very comfortable.',             exCn: '我的新鞋很舒服。' },
+    { id: 'cl8',  cat: 'clothing', word: 'boots',   ipa: '/buːts/',         cn: '靴子',     emoji: '🥾', ex: 'Wear boots when you walk in the snow.',          exCn: '在雪地里走要穿靴子。' },
+    { id: 'cl9',  cat: 'clothing', word: 'socks',   ipa: '/sɑːks/',         cn: '袜子',     emoji: '🧦', ex: 'He put on a pair of clean socks.',               exCn: '他穿上一双干净的袜子。' },
+    { id: 'cl10', cat: 'clothing', word: 'cap',     ipa: '/kæp/',           cn: '棒球帽',   emoji: '🧢', ex: 'The boy wears a blue cap to school.',            exCn: '那个男孩戴着蓝帽子去上学。' },
+    { id: 'cl11', cat: 'clothing', word: 'hat',     ipa: '/hæt/',           cn: '帽子',     emoji: '🎩', ex: 'The magician pulled a rabbit from his hat.',     exCn: '魔术师从他的帽子里掏出一只兔子。' },
+    { id: 'cl12', cat: 'clothing', word: 'gloves',  ipa: '/ɡlʌvz/',         cn: '手套',     emoji: '🧤', ex: 'Wear gloves to keep your hands warm.',           exCn: '戴上手套让手暖和些。' },
+    { id: 'cl13', cat: 'clothing', word: 'scarf',   ipa: '/skɑːrf/',        cn: '围巾',     emoji: '🧣', ex: 'She wrapped a red scarf around her neck.',       exCn: '她围了一条红围巾。' },
+    { id: 'cl14', cat: 'clothing', word: 'glasses', ipa: '/ˈɡlæsɪz/',       cn: '眼镜',     emoji: '👓', ex: 'He cannot read without his glasses.',            exCn: '不戴眼镜他看不清书。' },
+    { id: 'cl15', cat: 'clothing', word: 'watch',   ipa: '/wɑːtʃ/',         cn: '手表',     emoji: '⌚', ex: 'My watch is five minutes fast.',                 exCn: '我的表快了五分钟。' },
+    { id: 'cl16', cat: 'clothing', word: 'ring',    ipa: '/rɪŋ/',           cn: '戒指',     emoji: '💍', ex: 'She wears a gold ring on her finger.',           exCn: '她手指上戴着一枚金戒指。' },
+
+    /* ---------- 家居 Home ---------- */
+    { id: 'ho1',  cat: 'home', word: 'home',        ipa: '/hoʊm/',               cn: '家',       emoji: '🏠', ex: 'I usually get home at six.',                   exCn: '我通常六点到家。' },
+    { id: 'ho2',  cat: 'home', word: 'house',       ipa: '/haʊs/',               cn: '房子',     emoji: '🏡', ex: 'They live in a house with a garden.',           exCn: '他们住在一栋带花园的房子里。' },
+    { id: 'ho3',  cat: 'home', word: 'living room', ipa: '/ˈlɪvɪŋ ruːm/',        cn: '客厅',     emoji: '🛋️', ex: 'The family watched TV in the living room.',     exCn: '一家人在客厅看电视。' },
+    { id: 'ho4',  cat: 'home', word: 'bedroom',     ipa: '/ˈbedruːm/',           cn: '卧室',     emoji: '🛌', ex: 'My bedroom is small but bright.',               exCn: '我的卧室虽小但很明亮。' },
+    { id: 'ho5',  cat: 'home', word: 'kitchen',     ipa: '/ˈkɪtʃɪn/',            cn: '厨房',     emoji: '🍳', ex: 'Mom is cooking in the kitchen.',                exCn: '妈妈正在厨房做饭。' },
+    { id: 'ho6',  cat: 'home', word: 'bathroom',    ipa: '/ˈbæθruːm/',           cn: '浴室；卫生间', emoji: '🛁', ex: 'The bathroom is at the end of the hall.',  exCn: '卫生间在走廊尽头。' },
+    { id: 'ho7',  cat: 'home', word: 'toilet',      ipa: '/ˈtɔɪlət/',            cn: '马桶；厕所', emoji: '🚽', ex: 'The toilet is next to the bedroom.',         exCn: '厕所紧挨着卧室。' },
+    { id: 'ho8',  cat: 'home', word: 'shower',      ipa: '/ˈʃaʊər/',             cn: '淋浴',     emoji: '🚿', ex: 'I take a shower before going to bed.',          exCn: '我睡前冲个澡。' },
+    { id: 'ho9',  cat: 'home', word: 'door',        ipa: '/dɔːr/',               cn: '门',       emoji: '🚪', ex: 'Please close the door behind you.',             exCn: '请随手关门。' },
+    { id: 'ho10', cat: 'home', word: 'bed',         ipa: '/bed/',                cn: '床',       emoji: '🛏️', ex: 'I go to bed at eleven every night.',            exCn: '我每晚十一点上床睡觉。' },
+    { id: 'ho11', cat: 'home', word: 'chair',       ipa: '/tʃer/',               cn: '椅子',     emoji: '🪑', ex: 'He sat on a chair by the window.',              exCn: '他坐在窗边的一把椅子上。' },
+    { id: 'ho12', cat: 'home', word: 'light',       ipa: '/laɪt/',               cn: '灯；光',   emoji: '💡', ex: 'Turn off the light when you leave.',            exCn: '离开时把灯关掉。' },
+    { id: 'ho13', cat: 'home', word: 'TV',          ipa: '/ˌtiː ˈviː/',          cn: '电视',     emoji: '📺', ex: 'We watch the news on TV after dinner.',         exCn: '我们晚饭后看电视新闻。' },
+    { id: 'ho14', cat: 'home', word: 'phone',       ipa: '/foʊn/',               cn: '电话；手机', emoji: '📱', ex: 'My phone is out of battery.',                 exCn: '我的手机没电了。' },
+    { id: 'ho15', cat: 'home', word: 'clock',       ipa: '/klɑːk/',              cn: '时钟',     emoji: '🕐', ex: 'The clock on the wall is ten minutes slow.',    exCn: '墙上的钟慢了十分钟。' },
+    { id: 'ho16', cat: 'home', word: 'key',         ipa: '/kiː/',                cn: '钥匙',     emoji: '🔑', ex: 'I cannot find my keys anywhere.',               exCn: '我到处都找不到钥匙。' },
+    { id: 'ho17', cat: 'home', word: 'soap',        ipa: '/soʊp/',               cn: '肥皂',     emoji: '🧼', ex: 'Wash your hands with soap.',                    exCn: '用肥皂洗手。' },
+    { id: 'ho18', cat: 'home', word: 'garden',      ipa: '/ˈɡɑːrdn/',            cn: '花园',     emoji: '🌻', ex: 'There are roses and lilies in the garden.',     exCn: '花园里有玫瑰和百合。' },
+
+    /* ---------- 自然 Nature ---------- */
+    { id: 'na1',  cat: 'nature', word: 'nature',   ipa: '/ˈneɪtʃər/',      cn: '自然',   emoji: '🌿', ex: 'We should live in harmony with nature.',        exCn: '我们应当与自然和谐相处。' },
+    { id: 'na2',  cat: 'nature', word: 'tree',     ipa: '/triː/',          cn: '树',     emoji: '🌳', ex: 'A tall tree stands beside the road.',           exCn: '路边立着一棵大树。' },
+    { id: 'na3',  cat: 'nature', word: 'flower',   ipa: '/ˈflaʊər/',       cn: '花',     emoji: '🌸', ex: 'She picked a yellow flower for her mother.',    exCn: '她为妈妈摘了一朵黄花。' },
+    { id: 'na4',  cat: 'nature', word: 'grass',    ipa: '/ɡræs/',          cn: '草',     emoji: '🌱', ex: 'The children sat on the grass for a picnic.',   exCn: '孩子们坐在草地上野餐。' },
+    { id: 'na5',  cat: 'nature', word: 'leaf',     ipa: '/liːf/',          cn: '叶子',   emoji: '🍃', ex: 'A green leaf fell from the tree.',              exCn: '一片绿叶从树上落下来。' },
+    { id: 'na6',  cat: 'nature', word: 'mountain', ipa: '/ˈmaʊntn/',       cn: '山',     emoji: '⛰️', ex: 'They climbed to the top of the mountain.',      exCn: '他们爬上了山顶。' },
+    { id: 'na7',  cat: 'nature', word: 'river',    ipa: '/ˈrɪvər/',        cn: '河流',   emoji: '🏞️', ex: 'We walked along the river after dinner.',       exCn: '晚饭后我们沿着河边散步。' },
+    { id: 'na8',  cat: 'nature', word: 'sea',      ipa: '/siː/',           cn: '海',     emoji: '🌊', ex: 'The sea was calm this morning.',                exCn: '今天早上大海很平静。' },
+    { id: 'na9',  cat: 'nature', word: 'beach',    ipa: '/biːtʃ/',         cn: '海滩',   emoji: '🏖️', ex: 'We spent the whole day on the beach.',          exCn: '我们在海滩上待了一整天。' },
+    { id: 'na10', cat: 'nature', word: 'forest',   ipa: '/ˈfɔːrɪst/',      cn: '森林',   emoji: '🌲', ex: 'Many animals live in the forest.',              exCn: '许多动物生活在森林里。' },
+    { id: 'na11', cat: 'nature', word: 'island',   ipa: '/ˈaɪlənd/',       cn: '岛',     emoji: '🏝️', ex: 'They took a boat to a small island.',           exCn: '他们乘船去了一个小岛。' },
+    { id: 'na12', cat: 'nature', word: 'desert',   ipa: '/ˈdezərt/',       cn: '沙漠',   emoji: '🏜️', ex: 'It rarely rains in the desert.',                exCn: '沙漠里很少下雨。' },
+    { id: 'na13', cat: 'nature', word: 'star',     ipa: '/stɑːr/',         cn: '星星',   emoji: '⭐', ex: 'The stars are bright tonight.',                 exCn: '今晚的星星很亮。' },
+    { id: 'na14', cat: 'nature', word: 'moon',     ipa: '/muːn/',          cn: '月亮',   emoji: '🌙', ex: 'The moon looks round and bright tonight.',      exCn: '今晚的月亮又圆又亮。' },
+    { id: 'na15', cat: 'nature', word: 'sunset',   ipa: '/ˈsʌnset/',       cn: '日落',   emoji: '🌇', ex: 'We watched the sunset from the hill.',          exCn: '我们在山上看了日落。' },
+    { id: 'na16', cat: 'nature', word: 'volcano',  ipa: '/vɑːlˈkeɪnoʊ/',   cn: '火山',   emoji: '🌋', ex: 'The volcano erupted last night.',               exCn: '火山昨晚喷发了。' },
+    { id: 'na17', cat: 'nature', word: 'fire',     ipa: '/ˈfaɪər/',        cn: '火',     emoji: '🔥', ex: 'They sat around the fire and sang songs.',      exCn: '他们围着篝火唱歌。' },
+    { id: 'na18', cat: 'nature', word: 'earth',    ipa: '/ɜːrθ/',          cn: '地球',   emoji: '🌍', ex: 'The earth goes around the sun.',                exCn: '地球绕着太阳转。' },
+
+    /* ---------- 交通 Transport ---------- */
+    { id: 'tr1',  cat: 'transport', word: 'car',         ipa: '/kɑːr/',             cn: '汽车',         emoji: '🚗', ex: 'He parked his car in front of the shop.',      exCn: '他把车停在商店门口。' },
+    { id: 'tr2',  cat: 'transport', word: 'bus',         ipa: '/bʌs/',              cn: '公交车',       emoji: '🚌', ex: 'I take the bus to work every day.',            exCn: '我每天坐公交车上班。' },
+    { id: 'tr3',  cat: 'transport', word: 'taxi',        ipa: '/ˈtæksi/',           cn: '出租车',       emoji: '🚕', ex: 'We can take a taxi to the airport.',           exCn: '我们可以打车去机场。' },
+    { id: 'tr4',  cat: 'transport', word: 'train',       ipa: '/treɪn/',            cn: '火车',         emoji: '🚆', ex: 'The train arrives at nine.',                   exCn: '火车九点到达。' },
+    { id: 'tr5',  cat: 'transport', word: 'subway',      ipa: '/ˈsʌbweɪ/',          cn: '地铁',         emoji: '🚇', ex: 'The subway is faster than the bus.',           exCn: '地铁比公交车快。' },
+    { id: 'tr6',  cat: 'transport', word: 'bike',        ipa: '/baɪk/',             cn: '自行车',       emoji: '🚲', ex: 'She rides her bike along the river.',          exCn: '她沿着河边骑自行车。' },
+    { id: 'tr7',  cat: 'transport', word: 'motorcycle',  ipa: '/ˈmoʊtərsaɪkl/',     cn: '摩托车',       emoji: '🏍️', ex: 'A motorcycle passed us on the highway.',       exCn: '一辆摩托车在高速公路上超过了我们。' },
+    { id: 'tr8',  cat: 'transport', word: 'plane',       ipa: '/pleɪn/',            cn: '飞机',         emoji: '✈️', ex: 'The plane took off on time.',                  exCn: '飞机准时起飞了。' },
+    { id: 'tr9',  cat: 'transport', word: 'ship',        ipa: '/ʃɪp/',              cn: '轮船',         emoji: '🚢', ex: 'The ship sailed across the ocean.',            exCn: '轮船横渡了大洋。' },
+    { id: 'tr10', cat: 'transport', word: 'sailboat',    ipa: '/ˈseɪlboʊt/',        cn: '帆船',         emoji: '⛵', ex: 'A small sailboat floated on the lake.',        exCn: '一只小帆船漂浮在湖面上。' },
+    { id: 'tr11', cat: 'transport', word: 'truck',       ipa: '/trʌk/',             cn: '卡车',         emoji: '🚚', ex: 'The truck is carrying boxes of fruit.',        exCn: '卡车正运着一箱箱水果。' },
+    { id: 'tr12', cat: 'transport', word: 'van',         ipa: '/væn/',              cn: '面包车；厢式货车', emoji: '🚐', ex: 'The delivery van is parked outside.',      exCn: '送货的面包车停在外面。' },
+    { id: 'tr13', cat: 'transport', word: 'tram',        ipa: '/træm/',             cn: '有轨电车',     emoji: '🚊', ex: 'The tram runs through the old town.',          exCn: '有轨电车穿过老城区。' },
+    { id: 'tr14', cat: 'transport', word: 'helicopter',  ipa: '/ˈhelɪkɑːptər/',     cn: '直升机',       emoji: '🚁', ex: 'A helicopter flew over the town.',             exCn: '一架直升机飞过小镇上空。' },
+    { id: 'tr15', cat: 'transport', word: 'ambulance',   ipa: '/ˈæmbjələns/',       cn: '救护车',       emoji: '🚑', ex: 'The ambulance arrived in five minutes.',       exCn: '救护车五分钟内赶到了。' },
+    { id: 'tr16', cat: 'transport', word: 'police car',  ipa: '/pəˈliːs kɑːr/',     cn: '警车',         emoji: '🚓', ex: 'A police car stopped at the corner.',          exCn: '一辆警车停在街角。' },
+    { id: 'tr17', cat: 'transport', word: 'fire engine', ipa: '/ˈfaɪər endʒɪn/',    cn: '消防车',       emoji: '🚒', ex: 'The fire engine rushed to the building.',      exCn: '消防车疾驰赶往那栋楼。' },
+    { id: 'tr18', cat: 'transport', word: 'tractor',     ipa: '/ˈtræktər/',         cn: '拖拉机',       emoji: '🚜', ex: 'The farmer drove a tractor across the field.', exCn: '农民开着拖拉机穿过田地。' },
+    { id: 'tr19', cat: 'transport', word: 'scooter',     ipa: '/ˈskuːtər/',         cn: '滑板车；踏板车', emoji: '🛴', ex: 'He rides a scooter in the park.',            exCn: '他在公园里骑滑板车。' },
+    { id: 'tr20', cat: 'transport', word: 'rocket',      ipa: '/ˈrɑːkɪt/',          cn: '火箭',         emoji: '🚀', ex: 'The rocket flew into space.',                  exCn: '火箭飞入了太空。' },
+
+    /* ---------- 场所 Places ---------- */
+    { id: 'pl1',  cat: 'places', word: 'place',        ipa: '/pleɪs/',                cn: '地点',       emoji: '📍', ex: 'This is a good place for a picnic.',            exCn: '这是个野餐的好地方。' },
+    { id: 'pl2',  cat: 'places', word: 'city',         ipa: '/ˈsɪti/',                cn: '城市',       emoji: '🏙️', ex: 'Shanghai is a busy city.',                      exCn: '上海是一座繁忙的城市。' },
+    { id: 'pl3',  cat: 'places', word: 'village',      ipa: '/ˈvɪlɪdʒ/',              cn: '村庄',       emoji: '🏘️', ex: 'He grew up in a quiet village.',                exCn: '他在一个安静的村庄长大。' },
+    { id: 'pl4',  cat: 'places', word: 'street',       ipa: '/striːt/',               cn: '街道',       emoji: '🛣️', ex: 'Be careful when you cross the street.',         exCn: '过马路时要小心。' },
+    { id: 'pl5',  cat: 'places', word: 'bridge',       ipa: '/brɪdʒ/',                cn: '桥',         emoji: '🌉', ex: 'The old bridge crosses the river.',             exCn: '那座老桥横跨河面。' },
+    { id: 'pl6',  cat: 'places', word: 'park',         ipa: '/pɑːrk/',                cn: '公园',       emoji: '🏞️', ex: 'We fly kites in the park on windy days.',       exCn: '起风的日子我们在公园放风筝。' },
+    { id: 'pl7',  cat: 'places', word: 'hospital',     ipa: '/ˈhɑːspɪtl/',            cn: '医院',       emoji: '🏥', ex: 'She works at a hospital downtown.',             exCn: '她在市中心的一家医院工作。' },
+    { id: 'pl8',  cat: 'places', word: 'bank',         ipa: '/bæŋk/',                 cn: '银行',       emoji: '🏦', ex: 'I need to go to the bank this afternoon.',      exCn: '我今天下午得去趟银行。' },
+    { id: 'pl9',  cat: 'places', word: 'post office',  ipa: '/ˈpoʊst ɔːfɪs/',         cn: '邮局',       emoji: '🏤', ex: 'The post office is next to the bookstore.',     exCn: '邮局在书店旁边。' },
+    { id: 'pl10', cat: 'places', word: 'store',        ipa: '/stɔːr/',                cn: '商店',       emoji: '🏪', ex: 'There is a small store at the corner.',         exCn: '街角有一家小商店。' },
+    { id: 'pl11', cat: 'places', word: 'supermarket',  ipa: '/ˈsuːpərmɑːrkɪt/',       cn: '超市',       emoji: '🛒', ex: 'We buy food at the supermarket.',               exCn: '我们在超市买食物。' },
+    { id: 'pl12', cat: 'places', word: 'restaurant',   ipa: '/ˈrestərɑːnt/',          cn: '餐厅',       emoji: '🍽️', ex: 'They had dinner at a Chinese restaurant.',      exCn: '他们在一家中餐馆吃了晚饭。' },
+    { id: 'pl13', cat: 'places', word: 'hotel',        ipa: '/hoʊˈtel/',              cn: '酒店',       emoji: '🏨', ex: 'We stayed at a hotel near the station.',        exCn: '我们住在车站附近的一家酒店。' },
+    { id: 'pl14', cat: 'places', word: 'airport',      ipa: '/ˈerpɔːrt/',             cn: '机场',       emoji: '🛫', ex: 'Please take me to the airport.',                exCn: '请送我去机场。' },
+    { id: 'pl15', cat: 'places', word: 'station',      ipa: '/ˈsteɪʃn/',              cn: '车站',       emoji: '🚉', ex: 'The train station is crowded on holidays.',     exCn: '节假日火车站很拥挤。' },
+    { id: 'pl16', cat: 'places', word: 'factory',      ipa: '/ˈfæktri/',              cn: '工厂',       emoji: '🏭', ex: 'His father works in a car factory.',            exCn: '他父亲在一家汽车厂工作。' },
+    { id: 'pl17', cat: 'places', word: 'office',       ipa: '/ˈɔːfɪs/',               cn: '办公室',     emoji: '🏢', ex: 'She arrives at the office at nine.',            exCn: '她九点到办公室。' },
+    { id: 'pl18', cat: 'places', word: 'cinema',       ipa: '/ˈsɪnəmə/',              cn: '电影院',     emoji: '🎬', ex: 'Shall we go to the cinema this weekend?',       exCn: '这个周末我们去看电影吧？' },
+    { id: 'pl19', cat: 'places', word: 'farm',         ipa: '/fɑːrm/',                cn: '农场',       emoji: '🚜', ex: 'They keep chickens and cows on the farm.',      exCn: '他们在农场养鸡和奶牛。' },
+
+    /* ---------- 时间 Time ---------- */
+    { id: 'ti1',  cat: 'time', word: 'time',      ipa: '/taɪm/',               cn: '时间',   emoji: '⏰', ex: 'Do you have time for a cup of coffee?',      exCn: '你有时间喝杯咖啡吗？' },
+    { id: 'ti2',  cat: 'time', word: 'hour',      ipa: '/ˈaʊər/',              cn: '小时',   emoji: '⏳', ex: 'The trip takes about two hours.',            exCn: '这趟路程大约需要两小时。' },
+    { id: 'ti3',  cat: 'time', word: 'day',       ipa: '/deɪ/',                cn: '白天；一天', emoji: '🌞', ex: 'It was a long day at work.',             exCn: '今天上班真是漫长的一天。' },
+    { id: 'ti4',  cat: 'time', word: 'week',      ipa: '/wiːk/',               cn: '星期',   emoji: '📆', ex: 'I go to the gym twice a week.',              exCn: '我每周去两次健身房。' },
+    { id: 'ti5',  cat: 'time', word: 'month',     ipa: '/mʌnθ/',               cn: '月份',   emoji: '🗓️', ex: 'They will move to a new house next month.',  exCn: '他们下个月要搬新家。' },
+    { id: 'ti6',  cat: 'time', word: 'year',      ipa: '/jɪr/',                cn: '年',     emoji: '📅', ex: 'She has lived here for three years.',        exCn: '她在这里住了三年。' },
+    { id: 'ti7',  cat: 'time', word: 'morning',   ipa: '/ˈmɔːrnɪŋ/',           cn: '早上',   emoji: '🌅', ex: 'I drink a glass of water every morning.',    exCn: '我每天早上喝一杯水。' },
+    { id: 'ti8',  cat: 'time', word: 'noon',      ipa: '/nuːn/',               cn: '中午',   emoji: '🕛', ex: 'We had lunch at noon.',                      exCn: '我们中午吃了午饭。' },
+    { id: 'ti9',  cat: 'time', word: 'afternoon', ipa: '/ˌæftərˈnuːn/',        cn: '下午',   emoji: '🌤️', ex: 'He takes a walk in the afternoon.',          exCn: '他下午会散散步。' },
+    { id: 'ti10', cat: 'time', word: 'evening',   ipa: '/ˈiːvnɪŋ/',            cn: '傍晚；晚上', emoji: '🌆', ex: 'We usually watch TV in the evening.',    exCn: '我们通常晚上看电视。' },
+    { id: 'ti11', cat: 'time', word: 'night',     ipa: '/naɪt/',               cn: '夜晚',   emoji: '🌃', ex: 'The city looks beautiful at night.',         exCn: '这座城市夜晚很美。' },
+    { id: 'ti12', cat: 'time', word: 'spring',    ipa: '/sprɪŋ/',              cn: '春天',   emoji: '🌷', ex: 'Flowers bloom in spring.',                   exCn: '春天花儿开放。' },
+    { id: 'ti13', cat: 'time', word: 'summer',    ipa: '/ˈsʌmər/',             cn: '夏天',   emoji: '🌻', ex: 'We often swim in the river in summer.',      exCn: '夏天我们常去河里游泳。' },
+    { id: 'ti14', cat: 'time', word: 'autumn',    ipa: '/ˈɔːtəm/',             cn: '秋天',   emoji: '🍁', ex: 'Leaves turn yellow in autumn.',              exCn: '秋天树叶变黄。' },
+    { id: 'ti15', cat: 'time', word: 'winter',    ipa: '/ˈwɪntər/',            cn: '冬天',   emoji: '⛄', ex: 'It snows a lot here in winter.',             exCn: '这里冬天经常下雪。' },
+    { id: 'ti16', cat: 'time', word: 'season',    ipa: '/ˈsiːzn/',             cn: '季节',   emoji: '🍂', ex: 'There are four seasons in a year.',          exCn: '一年有四个季节。' },
+
+    /* ---------- 情绪 Feelings ---------- */
+    { id: 'fe1',  cat: 'feelings', word: 'happy',     ipa: '/ˈhæpi/',       cn: '开心的', emoji: '😄', ex: 'She is happy to see her old friends.',           exCn: '见到老朋友她很开心。' },
+    { id: 'fe2',  cat: 'feelings', word: 'sad',       ipa: '/sæd/',         cn: '难过的', emoji: '😢', ex: 'He felt sad when the trip ended.',               exCn: '旅行结束时他感到难过。' },
+    { id: 'fe3',  cat: 'feelings', word: 'angry',     ipa: '/ˈæŋɡri/',      cn: '生气的', emoji: '😠', ex: 'She was angry about the broken window.',         exCn: '窗户破了，她很生气。' },
+    { id: 'fe4',  cat: 'feelings', word: 'tired',     ipa: '/ˈtaɪərd/',     cn: '累的',   emoji: '😩', ex: 'I am too tired to cook tonight.',                exCn: '今晚我太累了，不想做饭。' },
+    { id: 'fe5',  cat: 'feelings', word: 'excited',   ipa: '/ɪkˈsaɪtɪd/',   cn: '兴奋的', emoji: '🤩', ex: 'The kids are excited about the coming holiday.', exCn: '孩子们对即将到来的假期很兴奋。' },
+    { id: 'fe6',  cat: 'feelings', word: 'nervous',   ipa: '/ˈnɜːrvəs/',    cn: '紧张的', emoji: '😰', ex: 'He felt nervous before the interview.',          exCn: '面试前他感到很紧张。' },
+    { id: 'fe7',  cat: 'feelings', word: 'afraid',    ipa: '/əˈfreɪd/',     cn: '害怕的', emoji: '😨', ex: 'My little sister is afraid of the dark.',        exCn: '我妹妹怕黑。' },
+    { id: 'fe8',  cat: 'feelings', word: 'surprised', ipa: '/sərˈpraɪzd/',  cn: '惊讶的', emoji: '😲', ex: 'We were surprised by the news.',                 exCn: '这个消息让我们很惊讶。' },
+    { id: 'fe9',  cat: 'feelings', word: 'bored',     ipa: '/bɔːrd/',       cn: '无聊的', emoji: '😑', ex: 'He looked bored during the long meeting.',       exCn: '漫长的会议中他看起来很无聊。' },
+    { id: 'fe10', cat: 'feelings', word: 'calm',      ipa: '/kɑːm/',        cn: '平静的', emoji: '😌', ex: 'Stay calm and take a deep breath.',              exCn: '保持冷静，深呼吸。' },
+    { id: 'fe11', cat: 'feelings', word: 'love',      ipa: '/lʌv/',         cn: '爱；喜爱', emoji: '❤️', ex: 'I love the smell of fresh bread.',             exCn: '我喜欢新鲜面包的香味。' },
+    { id: 'fe12', cat: 'feelings', word: 'smile',     ipa: '/smaɪl/',       cn: '微笑',   emoji: '🙂', ex: 'She gave me a warm smile.',                      exCn: '她给了我一个温暖的微笑。' },
+    { id: 'fe13', cat: 'feelings', word: 'cry',       ipa: '/kraɪ/',        cn: '哭',     emoji: '😭', ex: 'The baby began to cry when he woke up.',         exCn: '宝宝醒来后开始哭。' },
+    { id: 'fe14', cat: 'feelings', word: 'laugh',     ipa: '/læf/',         cn: '笑；大笑', emoji: '😂', ex: 'We laughed at his funny story.',               exCn: '我们被他有趣的故事逗笑了。' }
   ];
 
   const WORD_MAP = {};
@@ -1140,7 +1485,7 @@
         '</div>' +
         '<div class="progress" style="height:8px;margin-bottom:22px"><i style="width:' + pct + '%"></i></div>' +
         '<h3 class="panel-title" style="margin-bottom:16px">各主题进度</h3>' +
-        catsHtml +
+        '<div class="prog-grid">' + catsHtml + '</div>' +
       '</div>' +
       '<div class="panel">' +
         '<div class="reset-row">' +
