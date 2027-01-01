@@ -5,6 +5,7 @@
 - **在线访问（长期）**：<https://alix2214.github.io/wordcards/>
 - **源码仓库**：<https://github.com/alix2214/wordcards>
 - **技术形态**：单文件原生 HTML/CSS/JS，零依赖，数据存浏览器本地（localStorage）
+- **源码说明**：开发者请读 [docs/SOURCE.md](docs/SOURCE.md)（逐模块代码导读、数据结构、扩展指南、调试清单）
 
 ---
 
@@ -163,7 +164,9 @@ python -m http.server 8080 --directory wordcards
 │  └─ workflows/
 │     └─ pages.yml        # GitHub Actions：推送 main 时把 wordcards/ 发布到 GitHub Pages
 ├─ .gitignore             # 忽略本地缓存、预览截图与发布记录文件
-├─ README.md              # 本说明文档
+├─ README.md              # 项目说明（功能、使用、发布）
+├─ docs/
+│  └─ SOURCE.md           # 源码说明文档（逐模块代码导读、扩展指南、调试清单）
 └─ .workbuddy/
    └─ memory/             # 项目约定（MEMORY.md）与工作日志
 ```
