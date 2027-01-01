@@ -13,7 +13,9 @@
   2. 词条 `id` 唯一、各分类数量与页面显示一致
 
 ## 项目事实
-- 远程仓库：`origin` = https://github.com/alix2214/wordcards （私有，默认分支 `main`，`main` 已跟踪 `origin/main`）。每次提交后执行 `git push`；远程地址不写凭据，GitHub 已停用账号密码，推送用 Personal Access Token（通过环境变量 + 临时 GIT_ASKPASS 传入，不落盘、不进 `.git/config`）。
+- 远程仓库：`origin` = https://github.com/alix2214/wordcards （2027-01-01 已改为**公开**仓库，默认分支 `main`）。
+- 长期访问地址：GitHub Pages https://alix2214.github.io/wordcards/ ，由 `.github/workflows/pages.yml` 在推送 `main` 时自动发布 `wordcards/` 目录（Pages 设为 `build_type=workflow`）。
+- 临时预览链接：https://wordcards-study.app.workbuddy.host/?sharecode=6UJFGUXFED （平台托管）。每次提交后执行 `git push`；远程地址不写凭据，GitHub 已停用账号密码，推送用 Personal Access Token（通过环境变量 + 临时 GIT_ASKPASS 传入，不落盘、不进 `.git/config`）。
 - 交付物：`wordcards/index.html`（单文件、零依赖、双击可用）。
 - 技术：原生 HTML/CSS/JS + localStorage（键 `wordcards_state_v1`）+ Web Speech API 朗读。
 - 定位：成人零基础自学，风格简洁清爽。
